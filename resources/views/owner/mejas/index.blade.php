@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Info Meja - Warkop Sumringah</title>
+<x-brand.favicon />
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Pacifico&display=swap" rel="stylesheet">
 <style>
 :root{--red:#9b0f1a;--red2:#b8222d;--pink:#fde8e8;--pink2:#f8c9cc;--bg:#f6f4f4;--txt:#2b2b2b;--mut:#8a8a8a;--line:#eee}
@@ -100,31 +101,14 @@ body{background:var(--bg);color:var(--txt)}
 <aside class="sidebar">
   <div class="brand">
     <div class="logo">
-      @if(isset($setting) && $setting->logo)
-        <img src="{{ asset('storage/' . $setting->logo) }}"
-             alt="Logo Warkop"
-             style="width:100%;height:100%;object-fit:contain;border-radius:50%;">
-      @else
-        ☕
-      @endif
+      <x-brand.logo :path="$setting->logo ?? null" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:50%;" />
     </div>
 
     <small style="margin-top:6px">WARKOP</small>
     <div class="name">Sumringah</div>
   </div>
 
-  <nav class="nav">
-    <a href="{{ route('owner.dashboard') }}" class="{{ request()->routeIs('owner.dashboard') ? 'active' : '' }}"><i>⌂</i> Dashboard</a>
-    <a href="#"><i>▤</i> Pesanan Masuk <span class="badge">3</span></a>
-    <a href="{{ route('owner.menus.index') }}" class="{{ request()->routeIs('owner.menus.*') ? 'active' : '' }}"><i>☕</i> Menu &amp; Stok</a>
-    <a href="{{ route('owner.mejas.index') }}" class="{{ request()->routeIs('owner.mejas.*') ? 'active' : '' }}"><i>▦</i> Info Meja</a>
-    <a href="#"><i>▧</i> Riwayat Transaksi</a>
-    <a href="#"><i>♙</i> Data Pelanggan</a>
-    <a href="#"><i>▥</i> Laporan</a>
-    <a href="#"><i>%</i> Promo</a>
-    <a href="#"><i>▣</i> Paket Hemat</a>
-    <a href="{{ route('owner.settings.index') }}"><i>⚙</i> Pengaturan</a>
-  </nav>
+  @include('admin.navigation')
 
   <div class="tagline">Ngopi, Santai,<br>Sumringah!</div>
 
@@ -144,6 +128,7 @@ body{background:var(--bg);color:var(--txt)}
     <div>
       <h1>Info Meja</h1>
       <p>Pantau kondisi meja Warkop Sumringah.</p>
+      <p><a href="{{ route('admin.tables.index') }}" style="color:var(--red);font-weight:700">QR Meja &amp; Timer</a></p>
     </div>
     <div class="top-right">
       <div class="bell">🔔</div>

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard Owner - Warkop Sumringah</title>
+<x-brand.favicon />
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Pacifico&display=swap" rel="stylesheet">
 <style>
 :root{--red:#9b0f1a;--red2:#b8222d;--pink:#fde8e8;--pink2:#f8c9cc;--bg:#f6f4f4;--txt:#2b2b2b;--mut:#8a8a8a;--line:#eee}
@@ -137,31 +138,14 @@ svg.chart{width:100%;height:auto;display:block}
 <aside class="sidebar">
   <div class="brand">
     <div class="logo">
-      @if(isset($setting) && $setting->logo)
-        <img src="{{ asset('storage/' . $setting->logo) }}"
-             alt="Logo Warkop"
-             style="width:100%;height:100%;object-fit:contain;border-radius:50%;">
-      @else
-        ☕
-      @endif
+      <x-brand.logo :path="$setting->logo ?? null" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:50%;" />
     </div>
 
     <small style="margin-top:6px">WARKOP</small>
     <div class="name">Sumringah</div>
   </div>
 
-  <nav class="nav">
-    <a href="{{ route('owner.dashboard') }}" class="{{ request()->routeIs('owner.dashboard') ? 'active' : '' }}"><i>⌂</i> Dashboard</a>
-    <a href="#"><i>▤</i> Pesanan Masuk <span class="badge">3</span></a>
-    <a href="{{ route('owner.menus.index') }}" class="{{ request()->routeIs('owner.menus.*') ? 'active' : '' }}"><i>☕</i> Menu &amp; Stok</a>
-    <a href="{{ route('owner.mejas.index') }}" class="{{ request()->routeIs('owner.mejas.*') ? 'active' : '' }}"><i>▦</i> Info Meja</a>
-    <a href="#"><i>▧</i> Riwayat Transaksi</a>
-    <a href="#"><i>♙</i> Data Pelanggan</a>
-    <a href="#"><i>▥</i> Laporan</a>
-    <a href="#"><i>%</i> Promo</a>
-    <a href="#"><i>▣</i> Paket Hemat</a>
-    <a href="{{ route('owner.settings.index') }}"><i>⚙</i> Pengaturan</a>
-  </nav>
+  @include('admin.navigation')
 
   <div class="tagline">Ngopi, Santai,<br>Sumringah!</div>
 
@@ -176,23 +160,13 @@ svg.chart{width:100%;height:auto;display:block}
 <!-- MAIN -->
 <main class="main">
 
-  @php
-    $mejas = $mejas ?? collect();
-    $totalMeja = $mejas->count();
-    $mejaKosong = $mejas->where('status', 'Kosong')->count();
-    $mejaTerisi = $mejas->where('status', 'Terisi')->count();
-    $perluDibersihkan = $mejas->where('status', 'Perlu Dibersihkan')->count();
-    $tidakTersedia = $mejas->where('status', 'Tidak tersedia')->count();
-    $persenTerisi = $totalMeja > 0 ? round($mejaTerisi / $totalMeja * 100) : 0;
-  @endphp
-
   <header class="topbar">
     <div>
       <h1>Dashboard</h1>
-      <p>Ringkasan informasi penjualan dan operasional Warkop Sumringah.</p>
+      <p>Ringkasan operasional Warkop Sumringah.</p>
     </div>
     <div class="top-right">
-      <div class="date-select">Hari Ini ({{ now()->translatedFormat('d M Y') }}) &nbsp;⌄</div>
+      <div class="date-select">Hari Ini ({{ now(config('customer.timezone'))->locale('id')->translatedFormat('d M Y') }})</div>
       <div class="bell">🔔</div>
       <div class="profile">
         <div class="avatar">☺</div>
@@ -201,146 +175,43 @@ svg.chart{width:100%;height:auto;display:block}
     </div>
   </header>
 
-  <!-- SUMMARY -->
-  <section class="summary">
-    <div class="card summary-card">
-      <div class="card-icon">▣</div>
-      <div><h4>Total Pendapatan</h4><h2>Rp 1.245.000</h2><small>↑ 15% dari kemarin</small></div>
+  @include('admin.dashboard-content')
+
+  <section class="content-grid" aria-label="Ringkasan pembayaran">
+    <div class="card">
+      <h2 class="section-title">Grafik Pendapatan</h2>
+      <p>—</p>
     </div>
-    <div class="card summary-card">
-      <div class="card-icon">▤</div>
-      <div><h4>Total Pesanan</h4><h2>42</h2><small>↑ 12% dari kemarin</small></div>
-    </div>
-    <div class="card summary-card">
-      <div class="card-icon">♙</div>
-      <div><h4>Jumlah Pelanggan</h4><h2>38</h2><small>↑ 10% dari kemarin</small></div>
-    </div>
-    <div class="card summary-card">
-      <div class="card-icon green">▭</div>
-      <div><h4 class="g">Meja Terisi</h4><h2>{{ $mejaTerisi }} / {{ $totalMeja }}</h2><small>{{ $persenTerisi }}% meja terisi</small></div>
+    <div class="card">
+      <h2 class="section-title">Metode Pembayaran</h2>
+      <p>—</p>
     </div>
   </section>
 
-  <!-- CHARTS -->
-  <section class="content-grid">
-    <div class="card">
-      <div class="head">
-        <h3 class="section-title">Grafik Pendapatan</h3>
-        <div class="tabs"><span class="on">Harian</span><span>Mingguan</span><span>Bulanan</span><span>Tahunan</span></div>
-      </div>
-      <svg class="chart" viewBox="0 0 420 130" preserveAspectRatio="none">
-        <g stroke="#eee" stroke-width="1">
-          <line x1="35" y1="10" x2="415" y2="10"/><line x1="35" y1="42" x2="415" y2="42"/>
-          <line x1="35" y1="74" x2="415" y2="74"/><line x1="35" y1="106" x2="415" y2="106"/>
-        </g>
-        <g font-size="6" fill="#999">
-          <text x="2" y="12">Rp 1.500.000</text><text x="2" y="44">Rp 1.000.000</text>
-          <text x="2" y="76">Rp 500.000</text><text x="2" y="108">Rp 0</text>
-          <text x="35" y="122">10.00</text><text x="75" y="122">11.00</text><text x="115" y="122">12.00</text>
-          <text x="155" y="122">13.00</text><text x="195" y="122">14.00</text><text x="235" y="122">15.00</text>
-          <text x="275" y="122">16.00</text><text x="315" y="122">17.00</text><text x="355" y="122">18.00</text><text x="390" y="122">19.00</text>
-        </g>
-        <path d="M35 104 L75 102 L115 100 L155 98 L195 80 L235 72 L275 82 L315 62 L355 34 L375 18 L395 40 L415 28 L415 106 L35 106 Z" fill="#9b0f1a22"/>
-        <path d="M35 104 L75 102 L115 100 L155 98 L195 80 L235 72 L275 82 L315 62 L355 34 L375 18 L395 40 L415 28" fill="none" stroke="#9b0f1a" stroke-width="1.6"/>
-      </svg>
-    </div>
-
-    <div class="card payment">
-      <h3 class="section-title">Metode Pembayaran</h3>
-      <div class="donut-wrap">
-        <div class="donut"></div>
-        <div class="legend"><b></b>QRIS <em>100%</em></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3 class="section-title">Status Meja</h3>
-      <div class="table-status">
-        <div class="status-box green"><span class="ic">▭</span><strong>{{ $mejaKosong }}</strong>Kosong</div>
-        <div class="status-box yellow"><span class="ic">▭</span><strong>{{ $mejaTerisi }}</strong>Terisi</div>
-        <div class="status-box red"><span class="ic">▭</span><strong>{{ $perluDibersihkan }}</strong>Perlu Dibersihkan</div>
-        <div class="status-box gray"><span class="ic">▭</span><strong>{{ $tidakTersedia }}</strong>Tidak Tersedia</div>
-      </div>
-    </div>
+  <section class="lower-grid" aria-label="Ringkasan menu dan transaksi">
+    @foreach (['Menu Terlaris Hari Ini', 'Menu Paling Jarang Dipesan', 'Transaksi & Pelanggan'] as $title)
+        <div class="card">
+          <h2 class="section-title">{{ $title }}</h2>
+          <p>—</p>
+        </div>
+    @endforeach
   </section>
 
-  <!-- LISTS -->
-  <section class="lower-grid">
+  <section class="bottom-grid" aria-label="Periode dan aksi admin">
     <div class="card">
-      <div class="head"><h3 class="section-title">Menu Terlaris Hari Ini</h3><a class="link" href="#">Lihat Semua</a></div>
-      <ol class="product-list">
-        <li><span class="no">1</span><span class="thumb"></span><div><b>Kwetiau Goreng Spesial</b><small>28 porsi</small></div></li>
-        <li><span class="no">2</span><span class="thumb"></span><div><b>Nasi Goreng Sumringah</b><small>24 porsi</small></div></li>
-        <li><span class="no">3</span><span class="thumb"></span><div><b>Es Kopi Susu</b><small>22 porsi</small></div></li>
-        <li><span class="no">4</span><span class="thumb"></span><div><b>Roti Ayam Katsu</b><small>19 porsi</small></div></li>
-        <li><span class="no">5</span><span class="thumb"></span><div><b>Matcha Latte</b><small>14 porsi</small></div></li>
-      </ol>
+      <h2 class="section-title">Pendapatan per Periode</h2>
+      <p>—</p>
     </div>
-
     <div class="card">
-      <div class="head"><h3 class="section-title">Menu Paling Jarang Dipesan</h3><a class="link" href="#">Lihat Semua</a></div>
-      <ol class="product-list">
-        <li><span class="no">1</span><span class="thumb"></span><div><b>Soto Ceker Lamongan</b><small>3 porsi</small></div></li>
-        <li><span class="no">2</span><span class="thumb"></span><div><b>Kwetiau Goreng Puyuh</b><small>2 porsi</small></div></li>
-        <li><span class="no">3</span><span class="thumb"></span><div><b>Tiramisu Chocolate</b><small>2 porsi</small></div></li>
-        <li><span class="no">4</span><span class="thumb"></span><div><b>Pisang Bakar Cokelat</b><small>1 porsi</small></div></li>
-        <li><span class="no">5</span><span class="thumb"></span><div><b>Es Kopi Hitam Susu</b><small>1 porsi</small></div></li>
-      </ol>
-    </div>
-
-    <div class="card">
-      <div class="head"><h3 class="section-title">Pesanan Masuk Terbaru</h3><a class="link" href="#">Lihat Semua</a></div>
-      <table class="order-table">
-        <thead><tr><th>No</th><th>Waktu</th><th>Meja</th><th>Menu</th><th>Jumlah</th><th>Total</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td>1</td><td>14:32</td><td>SAL1-03</td><td>Kwetiau Goreng Spesial</td><td>2</td><td>Rp 68.000</td><td><span class="st baru">● Baru</span></td></tr>
-          <tr><td>2</td><td>14:28</td><td>ACL1-02</td><td>Es Kopi Susu</td><td>2</td><td>Rp 54.000</td><td><span class="st proses">● Diproses</span></td></tr>
-          <tr><td>3</td><td>14:25</td><td>SAL1-01</td><td>Nasi Goreng Sumringah</td><td>2</td><td>Rp 19.000</td><td><span class="st baru">● Baru</span></td></tr>
-          <tr><td>4</td><td>14:20</td><td>ACL2-03</td><td>French Fries</td><td>2</td><td>Rp 15.000</td><td><span class="st selesai">● Selesai</span></td></tr>
-          <tr><td>5</td><td>14:18</td><td>SAL1-05</td><td>Matcha Latte</td><td>2</td><td>Rp 38.000</td><td><span class="st proses">● Diproses</span></td></tr>
-          <tr><td>6</td><td>14:18</td><td>SAL1-05</td><td>Matcha Latte</td><td>2</td><td>Rp 38.000</td><td><span class="st proses">● Diproses</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- BOTTOM -->
-  <section class="bottom-grid">
-    <div class="card">
-      <h3 class="section-title">Pendapatan per Periode</h3>
-      <div class="tabs wide"><span class="on">Harian</span><span>Mingguan</span><span>Bulanan</span><span>Tahunan</span></div>
-      <div class="period-bars">
-        <div style="height:25%"></div><div style="height:30%"></div><div style="height:35%"></div>
-        <div style="height:30%"></div><div style="height:55%"></div><div style="height:45%"></div>
-        <div style="height:60%"></div><div style="height:70%"></div><div class="last" style="height:100%"></div>
-      </div>
-      <div class="xlabels"><span>10.00</span><span>11.00</span><span>12.00</span><span>13.00</span><span>14.00</span><span>15.00</span><span>16.00</span><span>17.00</span><span>18.00</span></div>
-    </div>
-
-    <div class="card">
-      <h3 class="section-title">Transaksi &amp; Pelanggan</h3>
-      <div class="big-stats">
-        <div><small>Total Transaksi</small><strong>42</strong><em>↑ 12% dari kemarin</em></div>
-        <div><small>Pelanggan Baru</small><strong>6</strong><em>↑ 2% dari kemarin</em></div>
-      </div>
-      <svg class="chart" viewBox="0 0 220 70" preserveAspectRatio="none">
-        <g stroke="#eee"><line x1="0" y1="10" x2="220" y2="10"/><line x1="0" y1="30" x2="220" y2="30"/><line x1="0" y1="50" x2="220" y2="50"/></g>
-        <path d="M0 55 L35 48 L70 40 L105 34 L140 28 L175 30 L220 8" fill="none" stroke="#9b0f1a" stroke-width="1.4"/>
-        <path d="M0 58 L35 45 L70 52 L105 45 L140 42 L175 36 L220 20" fill="none" stroke="#e8902a" stroke-width="1.4"/>
-      </svg>
-    </div>
-
-    <div class="card">
-      <h3 class="section-title">Aksi Cepat</h3>
+      <h2 class="section-title">Aksi Cepat</h2>
       <div class="quick-actions">
-        <a href="{{ route('owner.menus.index') }}"><span>＋</span>Kelola Menu</a>
-        <a href="#"><span>☕</span>Atur Promo</a>
-        <a href="#"><span>▤</span>Lihat Laporan</a>
-        <a href="#"><span>♙</span>Data Pelanggan</a>
+        <a href="{{ route('owner.menus.index') }}"><span aria-hidden="true">＋</span>Kelola Menu</a>
+        <a role="link" aria-disabled="true"><span aria-hidden="true">☕</span>Atur Promo</a>
+        <a role="link" aria-disabled="true"><span aria-hidden="true">▤</span>Lihat Laporan</a>
+        <a role="link" aria-disabled="true"><span aria-hidden="true">♙</span>Data Pelanggan</a>
       </div>
     </div>
   </section>
-
 </main>
 </div>
 </body>

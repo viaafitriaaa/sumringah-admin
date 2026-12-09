@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk - Warkop Sumringah</title>
+    <x-brand.favicon />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,6 +60,21 @@
             color: #fff;
             background: linear-gradient(160deg, var(--maroon-700) 0%, var(--maroon-900) 100%);
             overflow: hidden;
+        }
+
+        .brand-identity {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .brand-logo {
+            display: block;
+            width: 76px;
+            height: 76px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            object-fit: cover;
         }
 
         .brand h1 {
@@ -218,6 +234,8 @@
         @media (max-width: 800px) {
             .card { grid-template-columns: 1fr; max-width: 460px; min-height: 0; }
             .brand { padding: 28px 28px 24px; flex-direction: row; align-items: center; gap: 16px; }
+            .brand-identity { flex-direction: row; align-items: center; gap: 14px; }
+            .brand-logo { width: 52px; height: 52px; }
             .brand p, .glass-wrap { display: none; }
             .brand h1 { font-size: 28px; }
             .form-side { padding: 32px 28px 28px; }
@@ -235,9 +253,12 @@
 <main class="card">
 
     <section class="brand" aria-label="Warkop Sumringah">
-        <div>
-            <h1>Warkop<br>Sumringah</h1>
-            <p>Catat menu, stok, dan pesanan warkop dalam satu tempat.</p>
+        <div class="brand-identity">
+            <x-brand.logo alt="" class="brand-logo" width="76" height="76" />
+            <div>
+                <h1>Warkop<br>Sumringah</h1>
+                <p>Catat menu, stok, dan pesanan warkop dalam satu tempat.</p>
+            </div>
         </div>
 
         <div class="glass-wrap" aria-hidden="true">

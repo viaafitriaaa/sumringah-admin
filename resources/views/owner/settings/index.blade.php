@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pengaturan - Warkop Sumringah</title>
+<x-brand.favicon />
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Pacifico&display=swap" rel="stylesheet">
 
 <style>
@@ -528,28 +529,13 @@ textarea {
 <aside class="sidebar">
     <div class="brand">
         <div class="logo">
-            @if($setting->logo)
-                <img src="{{ asset('storage/'.$setting->logo) }}" alt="Logo">
-            @else
-                ☕
-            @endif
+            <x-brand.logo :path="$setting->logo" alt="" />
         </div>
         <small>WARKOP</small>
         <div class="name">Sumringah</div>
     </div>
 
-    <nav class="nav">
-        <a href="{{ route('owner.dashboard') }}"><i>⌂</i> Dashboard</a>
-        <a href="#"><i>▤</i> Pesanan Masuk</a>
-        <a href="{{ route('owner.menus.index') }}"><i>☕</i> Menu &amp; Stok</a>
-        <a href="{{ route('owner.mejas.index') }}"><i>▦</i> Info Meja</a>
-        <a href="#"><i>▧</i> Riwayat Transaksi</a>
-        <a href="#"><i>♙</i> Data Pelanggan</a>
-        <a href="#"><i>▥</i> Laporan</a>
-        <a href="#"><i>%</i> Promo</a>
-        <a href="#"><i>▣</i> Paket Hemat</a>
-        <a href="{{ route('owner.settings.index') }}" class="active"><i>⚙</i> Pengaturan</a>
-    </nav>
+    @include('admin.navigation')
 
     <div class="tagline">Ngopi, Santai,<br>Sumringah!</div>
 
@@ -630,11 +616,7 @@ textarea {
                 <div class="profil-top">
                     <div class="logo-box">
                         <div class="logo-preview" id="logoPreview">
-                            @if($setting->logo)
-                                <img src="{{ asset('storage/'.$setting->logo) }}" alt="Logo">
-                            @else
-                                ☕
-                            @endif
+                            <x-brand.logo :path="$setting->logo" alt="Logo usaha saat ini" />
                         </div>
 
                         <label for="logo" class="btn outline"

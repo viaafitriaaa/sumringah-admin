@@ -69,6 +69,8 @@
         @apply border border-warkop bg-transparent text-warkop hover:bg-tint;
     }
 
+    .customer-icon { @apply size-5 shrink-0; }
+
     .customer-icon-button {
         @apply flex size-10 shrink-0 items-center justify-center rounded-md hover:bg-tint disabled:opacity-40;
         transition: background-color 140ms ease, transform 140ms ease;
@@ -89,10 +91,6 @@
 
     .customer-product-image {
         @apply block size-full object-cover;
-    }
-
-    .customer-product-image--banner {
-        object-position: right center;
     }
 
     .customer-toast {

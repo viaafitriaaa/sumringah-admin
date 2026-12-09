@@ -8,6 +8,8 @@ class Meja extends Model
 {
     protected $table = 'mejas';
 
+    protected $hidden = ['qr_token'];
+
     protected $fillable = [
         'kode_meja',
         'area',
