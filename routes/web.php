@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -6,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Owner\MenuController;
 use App\Http\Controllers\Owner\MejaController;
 use App\Http\Controllers\Owner\SettingController;
+use App\Http\Controllers\Owner\PromoController;
 use App\Http\Controllers\Pegawai\MejaController as PegawaiMejaController;
 use App\Http\Controllers\Pegawai\MenuController as PegawaiMenuController;
 
@@ -52,7 +52,7 @@ Route::middleware(['auth'])
         // Menu & Stok
         Route::resource('menus', MenuController::class);
 
-        // Owner hanya dapat melihat dan memantau meja
+        // Info Meja (Owner hanya melihat dan memantau)
         Route::get('/mejas', [MejaController::class, 'index'])
             ->name('mejas.index');
 
@@ -68,6 +68,9 @@ Route::middleware(['auth'])
 
         Route::post('/settings/password', [SettingController::class, 'updatePassword'])
             ->name('settings.password');
+
+        // Promo Owner
+        Route::resource('promos', PromoController::class);
     });
 
 // Fitur Pegawai

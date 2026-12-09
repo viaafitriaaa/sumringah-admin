@@ -183,19 +183,19 @@ th{background:#f7f7f7;color:#555;font-weight:700}
   <!-- SUMMARY -->
   <section class="summary">
     <div class="card summary-card">
-      <div class="card-icon">☕</div>
+     
       <div><h4>Total Menu</h4><h2>{{ $menus->count() }}</h2><small>Menu terdaftar</small></div>
     </div>
     <div class="card summary-card">
-      <div class="card-icon green">✓</div>
+   
       <div><h4 class="g">Menu Tersedia</h4><h2>{{ $menus->where('status', 'tersedia')->where('stok', '>', 0)->count() }}</h2><small>Siap dijual</small></div>
     </div>
     <div class="card summary-card">
-      <div class="card-icon yellow">!</div>
+   
       <div><h4>Stok Hampir Habis</h4><h2>{{ $menus->where('stok', '>', 0)->where('stok', '<=', 5)->count() }}</h2><small>Stok 1–5</small></div>
     </div>
     <div class="card summary-card">
-      <div class="card-icon">×</div>
+   
       <div><h4>Stok Habis</h4><h2>{{ $menus->where('stok', 0)->count() }}</h2><small>Perlu ditambah</small></div>
     </div>
   </section>

@@ -113,18 +113,55 @@ body{background:var(--bg);color:var(--txt)}
     <div class="name">Sumringah</div>
   </div>
 
-  <nav class="nav">
-    <a href="{{ route('owner.dashboard') }}" class="{{ request()->routeIs('owner.dashboard') ? 'active' : '' }}"><i>⌂</i> Dashboard</a>
-    <a href="#"><i>▤</i> Pesanan Masuk <span class="badge">3</span></a>
-    <a href="{{ route('owner.menus.index') }}" class="{{ request()->routeIs('owner.menus.*') ? 'active' : '' }}"><i>☕</i> Menu &amp; Stok</a>
-    <a href="{{ route('owner.mejas.index') }}" class="{{ request()->routeIs('owner.mejas.*') ? 'active' : '' }}"><i>▦</i> Info Meja</a>
-    <a href="#"><i>▧</i> Riwayat Transaksi</a>
-    <a href="#"><i>♙</i> Data Pelanggan</a>
-    <a href="#"><i>▥</i> Laporan</a>
-    <a href="#"><i>%</i> Promo</a>
-    <a href="#"><i>▣</i> Paket Hemat</a>
-    <a href="{{ route('owner.settings.index') }}"><i>⚙</i> Pengaturan</a>
-  </nav>
+<nav class="nav">
+
+    <a href="{{ route('owner.dashboard') }}"
+       class="{{ request()->routeIs('owner.dashboard') ? 'active' : '' }}">
+        <i>⌂</i> Dashboard
+    </a>
+
+    <a href="#"
+       style="cursor:not-allowed;opacity:.65;"
+       title="Fitur Pesanan Masuk belum tersedia">
+        <i>▤</i> Pesanan Masuk <span class="badge">3</span>
+    </a>
+
+    <a href="{{ route('owner.menus.index') }}"
+       class="{{ request()->routeIs('owner.menus.*') ? 'active' : '' }}">
+        <i>☕</i> Menu &amp; Stok
+    </a>
+
+    <a href="{{ route('owner.mejas.index') }}"
+       class="{{ request()->routeIs('owner.mejas.*') ? 'active' : '' }}">
+        <i>▦</i> Info Meja
+    </a>
+
+    <a href="#"
+       style="cursor:not-allowed;opacity:.65;">
+        <i>▧</i> Riwayat Transaksi
+    </a>
+
+    <a href="#"
+       style="cursor:not-allowed;opacity:.65;">
+        <i>♙</i> Data Pelanggan
+    </a>
+
+    <a href="#"
+       style="cursor:not-allowed;opacity:.65;">
+        <i>▥</i> Laporan
+    </a>
+
+    <a href="{{ route('owner.promos.index') }}"
+       class="{{ request()->routeIs('owner.promos.*') ? 'active' : '' }}">
+        <i>%</i> Promo
+    </a>
+
+    <a href="{{ route('owner.settings.index') }}"
+       class="{{ request()->routeIs('owner.settings.*') ? 'active' : '' }}">
+        <i>⚙</i> Pengaturan
+    </a>
+
+</nav>
 
   <div class="tagline">Ngopi, Santai,<br>Sumringah!</div>
 

@@ -55,10 +55,9 @@ body{background:var(--bg);color:var(--txt)}
 .card-icon{width:42px;height:42px;border-radius:8px;display:grid;place-items:center;font-size:18px;background:var(--pink);color:var(--red);flex-shrink:0}
 .card-icon.green{background:#e0f4e7;color:#2e9a55}
 .card-icon.yellow{background:#fff3c9;color:#b07a00}
-.summary-card h4{font-size:9.5px;color:var(--red);font-weight:700}
-.summary-card h4.g{color:#2e9a55}
-.summary-card h2{font-size:20px;font-weight:700;margin:3px 0 2px}
-.summary-card small{color:var(--mut);font-size:8px}
+.summary-card h4{font-size:14px;color:var(--red);font-weight:700}
+.summary-card h2{font-size:26px;font-weight:700;margin:3px 0 2px}
+.summary-card small{color:var(--mut);font-size:11px}
 
 /* TOOLBAR */
 .toolbar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
@@ -118,17 +117,54 @@ th{background:#f7f7f7;color:#555;font-weight:700}
   </div>
 
   <nav class="nav">
-    <a href="{{ route('owner.dashboard') }}" class="{{ request()->routeIs('owner.dashboard') ? 'active' : '' }}"><i>⌂</i> Dashboard</a>
-    <a href="#"><i>▤</i> Pesanan Masuk <span class="badge">3</span></a>
-    <a href="{{ route('owner.menus.index') }}" class="{{ request()->routeIs('owner.menus.*') ? 'active' : '' }}"><i>☕</i> Menu &amp; Stok</a>
-    <a href="{{ route('owner.mejas.index') }}" class="{{ request()->routeIs('owner.mejas.*') ? 'active' : '' }}"><i>▦</i> Info Meja</a>
-    <a href="#"><i>▧</i> Riwayat Transaksi</a>
-    <a href="#"><i>♙</i> Data Pelanggan</a>
-    <a href="#"><i>▥</i> Laporan</a>
-    <a href="#"><i>%</i> Promo</a>
-    <a href="#"><i>▣</i> Paket Hemat</a>
-    <a href="{{ route('owner.settings.index') }}"><i>⚙</i> Pengaturan</a>
-  </nav>
+
+    <a href="{{ route('owner.dashboard') }}"
+       class="{{ request()->routeIs('owner.dashboard') ? 'active' : '' }}">
+        <i>⌂</i> Dashboard
+    </a>
+
+    <a href="#"
+       style="cursor:not-allowed;opacity:.65;"
+       title="Fitur Pesanan Masuk belum tersedia">
+        <i>▤</i> Pesanan Masuk <span class="badge">3</span>
+    </a>
+
+    <a href="{{ route('owner.menus.index') }}"
+       class="{{ request()->routeIs('owner.menus.*') ? 'active' : '' }}">
+        <i>☕</i> Menu &amp; Stok
+    </a>
+
+    <a href="{{ route('owner.mejas.index') }}"
+       class="{{ request()->routeIs('owner.mejas.*') ? 'active' : '' }}">
+        <i>▦</i> Info Meja
+    </a>
+
+    <a href="#"
+       style="cursor:not-allowed;opacity:.65;">
+        <i>▧</i> Riwayat Transaksi
+    </a>
+
+    <a href="#"
+       style="cursor:not-allowed;opacity:.65;">
+        <i>♙</i> Data Pelanggan
+    </a>
+
+    <a href="#"
+       style="cursor:not-allowed;opacity:.65;">
+        <i>▥</i> Laporan
+    </a>
+
+    <a href="{{ route('owner.promos.index') }}"
+       class="{{ request()->routeIs('owner.promos.*') ? 'active' : '' }}">
+        <i>%</i> Promo
+    </a>
+
+    <a href="{{ route('owner.settings.index') }}"
+       class="{{ request()->routeIs('owner.settings.*') ? 'active' : '' }}">
+        <i>⚙</i> Pengaturan
+    </a>
+
+</nav>
 
   <div class="tagline">Ngopi, Santai,<br>Sumringah!</div>
 
@@ -176,19 +212,15 @@ th{background:#f7f7f7;color:#555;font-weight:700}
   <!-- SUMMARY -->
   <section class="summary">
     <div class="card summary-card">
-      <div class="card-icon">☕</div>
       <div><h4>Total Menu</h4><h2>{{ $menus->count() }}</h2><small>Menu terdaftar</small></div>
     </div>
     <div class="card summary-card">
-      <div class="card-icon green">✓</div>
       <div><h4 class="g">Menu Tersedia</h4><h2>{{ $menus->where('status', 'tersedia')->where('stok', '>', 0)->count() }}</h2><small>Siap dijual</small></div>
     </div>
     <div class="card summary-card">
-      <div class="card-icon yellow">!</div>
       <div><h4>Stok Hampir Habis</h4><h2>{{ $menus->where('stok', '>', 0)->where('stok', '<=', 5)->count() }}</h2><small>Stok 1–5</small></div>
     </div>
     <div class="card summary-card">
-      <div class="card-icon">×</div>
       <div><h4>Stok Habis</h4><h2>{{ $menus->where('stok', 0)->count() }}</h2><small>Perlu ditambah</small></div>
     </div>
   </section>
