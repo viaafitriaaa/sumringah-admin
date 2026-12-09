@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Meja;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Services\Customer\Cart;
@@ -16,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class CustomerController extends Controller
 {
@@ -64,6 +66,22 @@ class CustomerController extends Controller
         $this->cart->selectTable($request->session(), $input['code']);
 
         return redirect()->route('customer.home')->with('customer_notice', 'Nomor meja sudah dipilih.');
+    }
+
+    public function scanTable(Request $request, string $token): RedirectResponse
+    {
+        $table = Meja::query()->where('qr_token', $token)->first();
+        if (!$table) {
+            return redirect()->route('customer.home')->withErrors(['cart' => 'QR meja sudah tidak aktif. Tanyakan kode meja kepada pegawai.']);
+        }
+
+        try {
+            $this->cart->selectTableRecord($request->session(), $table);
+        } catch (ValidationException $exception) {
+            return redirect()->route('customer.home')->withErrors($exception->errors());
+        }
+
+        return redirect()->route('customer.catalog')->with('customer_notice', 'Meja '.$table->kode_meja.' sudah dipilih.');
     }
 
     public function cart(Request $request): View

@@ -16,6 +16,7 @@
                     @endif
                 </div>
                 <x-customer.order-info :order="$order" :timezone="$customer['timeZone']" summary class="mt-4.5" />
+                <x-customer.dine-in-notice :order="$order" :timezone="$customer['timeZone']" />
                 <a href="{{ route('customer.order', $order->number) }}" class="customer-cta mt-3.5 min-h-10.5">Lihat Detail Pesanan</a>
                 <a href="{{ route('customer.home') }}" class="customer-cta customer-cta--outline mt-3 min-h-10.5">Kembali ke Beranda</a>
             </div>
@@ -40,6 +41,7 @@
                 </div>
                 <h2 class="mt-3 mb-2 text-xs font-extrabold sm:text-sm">Informasi Pesanan</h2>
                 <x-customer.order-info :order="$order" :timezone="$customer['timeZone']" />
+                <x-customer.dine-in-notice :order="$order" :timezone="$customer['timeZone']" />
                 <h2 class="mt-4 mb-2 text-xs font-extrabold sm:text-sm">Daftar Menu</h2>
                 <ul class="space-y-2.5">
                     @foreach ($order->items as $line)

@@ -14,6 +14,10 @@
                     <span>Tipe Pemesanan</span><strong data-checkout-type></strong>
                 </div>
                 <h2 class="mt-3 mb-2 text-sm font-extrabold">Informasi Pemesan</h2>
+                <p data-dine-in-notice @if (!$state['dineInLimit']) hidden @endif
+                    class="mb-3 rounded border border-warkop bg-tint px-3 py-2 text-xs">
+                    Pesanan makan di tempat di bawah Rp30.000 memiliki batas waktu 1 jam sejak pembayaran berhasil.
+                </p>
                 <div class="grid gap-2">
                     @foreach ([
                         ['name', 'Nama Lengkap*', 'Nama Lengkap', 'text', 'name', 'person', 80],

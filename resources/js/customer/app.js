@@ -262,6 +262,7 @@ function startCheckout() {
         button.disabled = busy || !canPay || !state.valid || !state.table;
         button.textContent = busy ? 'Menyimpan…' : 'Lanjut Bayar';
         write('[data-checkout-type]', state.type === 'takeaway' ? 'Bawa pulang' : 'Makan di tempat');
+        $('[data-dine-in-notice]').hidden = !state.dineInLimit;
         if (hasItems && (!state.valid || !state.table)) error('Periksa nomor meja dan ketersediaan item di keranjang.');
         renderTotals();
     }

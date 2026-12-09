@@ -5,6 +5,7 @@ namespace App\Services\Customer;
 use App\Models\Meja;
 use App\Models\Menu;
 use App\Models\MenuOption;
+use App\Models\Order;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -33,12 +34,16 @@ final class Cart
 
     public function selectTable(Session $session, string $code): void
     {
-        $table = Meja::query()->where('kode_meja', $code)->first();
+        $this->selectTableRecord($session, Meja::query()->where('kode_meja', $code)->first());
+    }
+
+    public function selectTableRecord(Session $session, ?Meja $table): void
+    {
         if (!$table) {
             $this->fail('Kode meja tidak ditemukan. Periksa kode pada meja.');
         }
-        $previous = $this->table($session);
-        if ($previous && $this->data($session)['lines'] && $previous->id !== $table->id) {
+        $previous = $session->get('customer.table');
+        if ($previous && $this->data($session)['lines'] && (int) $previous !== (int) $table->id) {
             $this->fail('Kosongkan keranjang sebelum mengganti meja.');
         }
         $session->put('customer.table', $table->id);
@@ -115,6 +120,7 @@ final class Cart
         return $quote + [
             'key' => $data['key'],
             'type' => $data['type'],
+            'dineInLimit' => $quote['valid'] && Order::hasDineInLimit($data['type'], $quote['totals']['total']),
             'note' => $data['note'],
             'table' => $this->table($session)?->kode_meja,
             'lastOrder' => $session->get('customer.last_order'),

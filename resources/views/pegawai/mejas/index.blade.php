@@ -158,6 +158,7 @@ body{background:var(--bg);color:var(--txt)}
     <div>
       <h1>Info Meja</h1>
       <p>Kelola dan pantau kondisi meja Warkop Sumringah.</p>
+      <p><a href="{{ route('admin.tables.index') }}" style="color:var(--red);font-weight:700">QR Meja &amp; Timer</a></p>
     </div>
     <div class="top-right">
       <div class="bell">🔔</div>

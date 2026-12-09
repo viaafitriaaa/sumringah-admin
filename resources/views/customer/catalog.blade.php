@@ -6,6 +6,10 @@
         </button>
     </x-customer.header>
 
+    @if (session('customer_notice'))
+        <p role="status" class="customer-container pb-2 text-xs font-semibold text-warkop">{{ session('customer_notice') }}</p>
+    @endif
+
     <div id="menu-search" class="customer-container pb-2" hidden>
         <label for="catalog-search" class="sr-only">Cari menu di kategori ini</label>
         <input id="catalog-search" class="customer-input" type="search" placeholder="Cari di kategori ini…" data-search-input>

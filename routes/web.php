@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -8,6 +7,7 @@ use App\Http\Controllers\Owner\MejaController;
 use App\Http\Controllers\Owner\SettingController;
 use App\Http\Controllers\Pegawai\MejaController as PegawaiMejaController;
 use App\Http\Controllers\Pegawai\MenuController as PegawaiMenuController;
+use App\Http\Controllers\TableQrController;
 
 // Login
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -86,6 +86,17 @@ Route::middleware(['auth', 'pegawai'])
         Route::patch('/menus/{menu}/stok', [PegawaiMenuController::class, 'updateStok'])
             ->name('menus.updateStok');
     });
+
+Route::middleware(['auth', 'can:manage-table-qr'])->prefix('admin/meja')->name('admin.tables.')->group(function () {
+    Route::get('/', [TableQrController::class, 'index'])->name('index');
+    Route::get('/timer', [TableQrController::class, 'timers'])->name('timers');
+    Route::patch('/timer/{order}', [TableQrController::class, 'closeTimer'])->name('timers.close');
+    Route::post('/{meja}/qr', [TableQrController::class, 'store'])->name('store');
+    Route::get('/{meja}/qr', [TableQrController::class, 'show'])->name('show');
+    Route::get('/{meja}/qr.svg', [TableQrController::class, 'image'])->name('image');
+    Route::patch('/{meja}/qr', [TableQrController::class, 'update'])->name('update');
+    Route::delete('/{meja}/qr', [TableQrController::class, 'destroy'])->name('destroy');
+});
 
 // Cek konfigurasi upload
 Route::get('/cek-php', function () {

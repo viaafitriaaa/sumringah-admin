@@ -10,6 +10,7 @@ Route::prefix('pelanggan')->name('customer.')->middleware(CustomerSessionOnlyCac
     Route::get('/menu/{category?}', [CustomerController::class, 'catalog'])->block()->name('catalog');
     Route::get('/item/{item}', [CustomerController::class, 'item'])->whereNumber('item')->block()->name('item');
     Route::post('/meja', [CustomerController::class, 'table'])->block()->name('table');
+    Route::get('/scan/{token}', [CustomerController::class, 'scanTable'])->where('token', '[a-f0-9]{32}')->block()->name('table.scan');
     Route::get('/pesanan', [CustomerController::class, 'cart'])->block()->name('cart');
     Route::get('/keranjang', [CustomerController::class, 'cartState'])->block()->name('cart.state');
     Route::post('/keranjang', [CustomerController::class, 'updateCart'])->block()->name('cart.update');

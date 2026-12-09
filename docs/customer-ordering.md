@@ -1,12 +1,17 @@
 # Pemesanan pelanggan
 
-Halaman pelanggan tersedia di `/pelanggan`. QR meja dapat menautkan ke `/pelanggan?meja=KODE_MEJA`. Tautan mengisi kolom kode. Pelanggan mengonfirmasi pilihan sebelum kode divalidasi terhadap tabel `mejas` dan disimpan di sesi. Keranjang yang masih terisi tidak dapat dipindah ke meja lain.
+Halaman pelanggan tersedia di `/pelanggan`. Di panel owner atau pegawai, buka **Info Meja → QR Meja & Timer** untuk membuat, melihat, mengunduh, mencetak, mengganti, atau menonaktifkan QR setiap meja. QR aktif membuka katalog dan memilih meja otomatis dari tautan `/pelanggan/scan/{token}`. Penggantian dan penonaktifan menghentikan pemindaian QR lama. Pemilihan manual tetap tersedia dan keranjang yang terisi tetap terikat ke meja sebelumnya.
+
+QR dicetak dengan alamat dari `APP_URL`. Atur nilainya ke URL Laravel yang bisa dibuka ponsel pelanggan sebelum mencetak. Untuk uji lokal gunakan alamat jaringan komputer yang bisa dijangkau ponsel. Untuk pemakaian di outlet gunakan domain HTTPS aplikasi.
+
+Pesanan **makan di tempat dengan total akhir di bawah Rp30.000** memiliki batas 60 menit sejak waktu pembayaran terverifikasi. Pelanggan mendapat pemberitahuan sebelum membayar dan melihat jam batas di detail pesanan. Panel **QR Meja & Timer** memperlihatkan sisa waktu per pesanan dan menandai waktu habis. Owner atau pegawai dapat mengakhiri pemantauan saat pelanggan selesai. Penghitung ini tidak mengubah status pesanan atau status meja.
 
 Gunakan salinan database pengembangan yang sudah memiliki `menus`, `mejas`, `settings`, dan `promos`. Periksa `php artisan migrate:status`, buat backup, lalu jalankan migration pelanggan secara spesifik:
 
 ```shell
 php artisan migrate --path=database/migrations/2026_11_24_170000_create_customer_order_tables.php
 php artisan migrate --path=database/migrations/2026_11_24_180000_add_midtrans_fields_to_customer_payments.php
+php artisan migrate --path=database/migrations/2026_12_09_000000_add_table_qr_and_dine_in_timers.php
 ```
 
 Migration promo dengan nama yang tercatat di database tim disertakan agar file dan riwayatnya selaras. Pada database impor, migration itu sudah berstatus `Ran`. Migration awal `users` pada repo mula-mula mengubah tabel yang belum dibuat, sehingga instalasi dari database kosong masih perlu keputusan tim admin.

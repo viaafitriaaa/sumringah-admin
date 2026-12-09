@@ -132,7 +132,12 @@ final class Ordering
 
             if ($outcome !== null) {
                 $payment->update($details + ['status' => $outcome, 'paid_at' => $outcome === 'paid' ? now() : null]);
-                $order->update(['status' => $outcome === 'paid' ? Order::CONFIRMED : Order::CANCELLED]);
+                $order->update([
+                    'status' => $outcome === 'paid' ? Order::CONFIRMED : Order::CANCELLED,
+                    'dine_in_deadline_at' => $outcome === 'paid' && Order::hasDineInLimit($order->type, $order->total_cents)
+                        ? $payment->paid_at->addMinutes(Order::DINE_IN_LIMIT_MINUTES)
+                        : null,
+                ]);
             } else {
                 $payment->update($details);
             }

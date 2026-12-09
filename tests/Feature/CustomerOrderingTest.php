@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Promo;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -33,6 +34,7 @@ class CustomerOrderingTest extends TestCase
             '2026_11_22_115112_create_promos_table',
             '2026_11_24_170000_create_customer_order_tables',
             '2026_11_24_180000_add_midtrans_fields_to_customer_payments',
+            '2026_12_09_000000_add_table_qr_and_dine_in_timers',
         ] as $migration) {
             (require database_path("migrations/$migration.php"))->up();
         }
@@ -90,6 +92,114 @@ class CustomerOrderingTest extends TestCase
             ->expectsOutputToContain('Referensi foto ada')->assertExitCode(1);
 
         $this->assertDatabaseHas('menus', ['id' => $this->menu->id, 'foto' => 'menus/missing.png']);
+    }
+
+    public function test_staff_can_create_download_rotate_and_disable_a_table_qr(): void
+    {
+        $table = Meja::query()->sole();
+        $store = route('admin.tables.store', $table);
+        $show = route('admin.tables.show', $table);
+        $this->post($store)->assertRedirect('/login');
+        $this->actingAs((new User)->forceFill(['id' => 10, 'role' => 'customer']))
+            ->post($store)->assertForbidden();
+
+        $this->actingAs((new User)->forceFill(['id' => 11, 'role' => 'owner']));
+        $this->post($store)->assertRedirect($show);
+        $firstToken = $table->refresh()->qr_token;
+        $this->assertMatchesRegularExpression('/^[a-f0-9]{32}$/', $firstToken);
+        $this->post($store)->assertRedirect($show);
+        $this->assertSame($firstToken, $table->refresh()->qr_token);
+
+        config(['app.url' => 'https://orders.example.test']);
+        $this->get($show)->assertOk()->assertSee('https://orders.example.test/pelanggan/scan/'.$firstToken);
+        $this->get(route('admin.tables.image', ['meja' => $table, 'download' => 1]))
+            ->assertOk()->assertHeader('Content-Disposition', 'attachment; filename="qr-meja-'.$table->id.'.svg"')
+            ->assertSee('<svg', false);
+
+        $this->actingAs((new User)->forceFill(['id' => 12, 'role' => 'pegawai']))
+            ->patch(route('admin.tables.update', $table))->assertRedirect($show);
+        $secondToken = $table->refresh()->qr_token;
+        $this->assertNotSame($firstToken, $secondToken);
+        $this->get('/pelanggan/scan/'.$firstToken)->assertRedirect('/pelanggan')->assertSessionHasErrors('cart');
+        $this->delete(route('admin.tables.destroy', $table))->assertRedirect(route('admin.tables.index'));
+        $this->get($show)->assertNotFound();
+        $this->get('/pelanggan/scan/'.$secondToken)->assertRedirect('/pelanggan')->assertSessionHasErrors('cart');
+        $this->assertNull($table->refresh()->qr_token);
+    }
+
+    public function test_scan_selects_the_table_for_orders_and_preserves_an_existing_cart(): void
+    {
+        $table = Meja::query()->sole();
+        $token = str_repeat('a', 32);
+        $table->forceFill(['qr_token' => $token])->save();
+        $other = $table->replicate()->forceFill(['kode_meja' => 'TEST-02', 'qr_token' => str_repeat('b', 32)]);
+        $other->save();
+
+        $this->get('/pelanggan/scan/'.$token)->assertRedirect(route('customer.catalog'));
+        $this->get(route('customer.catalog'))->assertSeeText('Meja TEST-01 sudah dipilih.');
+        $state = $this->postJson('/pelanggan/keranjang', $this->item())->assertOk()
+            ->assertJsonPath('table', 'TEST-01')->json();
+        $this->get('/pelanggan/scan/'.$other->qr_token)->assertRedirect('/pelanggan')->assertSessionHasErrors('cart');
+        $this->getJson('/pelanggan/keranjang')->assertJsonPath('table', 'TEST-01')->assertJsonCount(1, 'lines');
+
+        $this->postJson('/pelanggan/pembayaran', $this->checkout($state))->assertOk();
+        $this->assertDatabaseHas('orders', ['meja_id' => $table->id, 'table_code' => 'TEST-01']);
+        $otherToken = $other->qr_token;
+        $other->delete();
+        $this->get('/pelanggan/scan/'.$otherToken)->assertRedirect('/pelanggan')->assertSessionHasErrors('cart');
+    }
+
+    public function test_dine_in_timer_begins_on_verified_payment_and_staff_can_close_it(): void
+    {
+        $this->freezeSecond();
+        $this->selectTable();
+        $state = $this->postJson('/pelanggan/keranjang', $this->item())->assertOk()->assertJsonPath('dineInLimit', true)->json();
+        $this->get('/pelanggan/pembayaran')->assertSeeText('Pesanan makan di tempat di bawah Rp30.000');
+        $this->postJson('/pelanggan/pembayaran', $this->checkout($state))->assertOk();
+        $order = Order::query()->sole();
+        $this->assertNull($order->dine_in_deadline_at);
+
+        $this->travel(15)->minutes();
+        $pay = route('customer.payment.simulate', $order->number);
+        $this->post($pay)->assertRedirect(route('customer.success', $order->number));
+        $deadline = $order->refresh()->dine_in_deadline_at;
+        $this->assertEquals(now()->addHour(), $deadline);
+        $this->get(route('customer.success', $order->number))->assertSeeText('Batas makan di tempat 1 jam');
+
+        $this->travel(61)->minutes();
+        $this->post($pay)->assertRedirect(route('customer.success', $order->number));
+        $this->assertEquals($deadline, $order->refresh()->dine_in_deadline_at);
+        $this->get(route('admin.tables.timers'))->assertRedirect('/login');
+        $this->actingAs((new User)->forceFill(['id' => 11, 'role' => 'owner']));
+        $this->get(route('admin.tables.index'))->assertOk()->assertSeeText('QR per meja');
+        $this->get(route('admin.tables.timers'))->assertOk()->assertSeeText('Waktu habis')->assertSeeText($order->number);
+        $this->patch(route('admin.tables.timers.close', $order))->assertRedirect(route('admin.tables.index').'#timer');
+        $this->get(route('admin.tables.timers'))->assertDontSeeText($order->number);
+        $this->assertSame(Order::CONFIRMED, $order->refresh()->status);
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('unlimitedDineInOrders')]
+    public function test_dine_in_timer_does_not_apply_outside_the_rule(string $type, int $price): void
+    {
+        config(['customer.tax_bps' => 0]);
+        $this->menu->update(['harga' => $price]);
+        $this->selectTable();
+        $this->postJson('/pelanggan/keranjang', $this->item())->assertOk();
+        $state = $this->postJson('/pelanggan/keranjang', ['action' => 'details', 'type' => $type])
+            ->assertOk()->assertJsonPath('dineInLimit', false)->json();
+        $this->postJson('/pelanggan/pembayaran', $this->checkout($state))->assertOk();
+        $order = Order::query()->sole();
+        $this->post(route('customer.payment.simulate', $order->number))->assertRedirect();
+        $this->assertNull($order->refresh()->dine_in_deadline_at);
+    }
+
+    public static function unlimitedDineInOrders(): array
+    {
+        return [
+            'exact threshold' => ['dine-in', 30000],
+            'above threshold' => ['dine-in', 35000],
+            'takeaway under threshold' => ['takeaway', 25000],
+        ];
     }
 
     public function test_invalid_table_out_of_stock_and_invalid_options_are_rejected(): void
@@ -169,7 +279,8 @@ class CustomerOrderingTest extends TestCase
         Http::fake(function ($request) use (&$status) {
             $order = Order::query()->sole();
 
-            return Http::response($this->gateway($order, $request->method() === 'POST' ? 'pending' : $status));
+            return Http::response($this->gateway($order, $request->method() === 'POST' ? 'pending' : $status)
+                + ['settlement_time' => '2026-11-24 13:03:00']);
         });
 
         $order = $this->placeMidtransOrder(duplicate: true);
@@ -192,6 +303,7 @@ class CustomerOrderingTest extends TestCase
             ->assertOk()->assertJsonPath('redirect', route('customer.success', $order->number));
         $this->assertSame(Order::CONFIRMED, $order->fresh()->status);
         $this->assertSame('paid', $order->payment()->first()->status);
+        $this->assertSame('2026-11-24 14:03:00', $order->fresh()->dine_in_deadline_at->timezone('Asia/Jakarta')->toDateTimeString());
         $this->get(route('customer.success', $order->number))->assertOk()->assertSeeText('Pembayaran Berhasil!');
         $this->get(route('customer.order', $order->number))->assertSeeText('Pembulatan QRIS');
 
