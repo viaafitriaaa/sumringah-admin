@@ -181,6 +181,42 @@ svg.chart{width:100%;height:auto;display:block}
   </header>
 
   @include('admin.dashboard-content')
+
+  <section class="content-grid" aria-label="Ringkasan pembayaran">
+    <div class="card">
+      <h2 class="section-title">Grafik Pendapatan</h2>
+      <p>—</p>
+    </div>
+    <div class="card">
+      <h2 class="section-title">Metode Pembayaran</h2>
+      <p>—</p>
+    </div>
+  </section>
+
+  <section class="lower-grid" aria-label="Ringkasan menu dan transaksi">
+    @foreach (['Menu Terlaris Hari Ini', 'Menu Paling Jarang Dipesan', 'Transaksi & Pelanggan'] as $title)
+        <div class="card">
+          <h2 class="section-title">{{ $title }}</h2>
+          <p>—</p>
+        </div>
+    @endforeach
+  </section>
+
+  <section class="bottom-grid" aria-label="Periode dan aksi admin">
+    <div class="card">
+      <h2 class="section-title">Pendapatan per Periode</h2>
+      <p>—</p>
+    </div>
+    <div class="card">
+      <h2 class="section-title">Aksi Cepat</h2>
+      <div class="quick-actions">
+        <a href="{{ route('owner.menus.index') }}"><span aria-hidden="true">＋</span>Kelola Menu</a>
+        <a role="link" aria-disabled="true"><span aria-hidden="true">☕</span>Atur Promo</a>
+        <a role="link" aria-disabled="true"><span aria-hidden="true">▤</span>Lihat Laporan</a>
+        <a role="link" aria-disabled="true"><span aria-hidden="true">♙</span>Data Pelanggan</a>
+      </div>
+    </div>
+  </section>
 </main>
 </div>
 </body>
