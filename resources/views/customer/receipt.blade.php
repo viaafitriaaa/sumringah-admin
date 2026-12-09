@@ -9,11 +9,6 @@
                     <x-customer.icon name="success-mark" class="mx-auto size-[95px]" />
                     <h2 class="mt-6 text-lg font-extrabold">Pembayaran Berhasil!</h2>
                     <p class="mt-1 text-xs text-subtle">Terima kasih atas pesanan Anda.</p>
-                    @if ($order->payment?->provider === \App\Models\Payment::SIMULATION)
-                        <p class="mt-1 text-[10px] font-bold text-warkop">Simulasi pembayaran</p>
-                    @elseif ($order->payment?->provider === \App\Models\Payment::MIDTRANS)
-                        <p class="mt-1 text-[10px] font-bold text-warkop">Midtrans Sandbox</p>
-                    @endif
                 </div>
                 <x-customer.order-info :order="$order" :timezone="$customer['timeZone']" summary class="mt-4.5" />
                 <x-customer.dine-in-notice :order="$order" :timezone="$customer['timeZone']" />
@@ -34,9 +29,6 @@
                                 default => 'Pesanan dibatalkan',
                             },
                         } }}</strong>
-                        @if ($order->payment?->provider === \App\Models\Payment::SIMULATION)
-                            <p class="text-[11px]">Transaksi lokal dengan simulasi pembayaran.</p>
-                        @endif
                     </div>
                 </div>
                 <h2 class="mt-3 mb-2 text-xs font-extrabold sm:text-sm">Informasi Pesanan</h2>

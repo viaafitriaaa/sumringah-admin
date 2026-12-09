@@ -157,7 +157,7 @@ class CustomerController extends Controller
         return $this->page($request, 'payment', [
             'order' => $order,
             'simulation' => $this->ordering->simulationEnabled() && $order->payment?->provider === Payment::SIMULATION,
-            'sandbox' => $order->payment?->provider === Payment::MIDTRANS,
+            'sandbox' => $order->payment?->provider === Payment::MIDTRANS && $this->midtrans->ready(),
         ]);
     }
 

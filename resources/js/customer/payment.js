@@ -7,8 +7,7 @@ export function startPayment(panel, request, toast) {
     const message = find('[data-payment-message]');
     const countdown = find('[data-payment-countdown]');
     const code = find('[data-payment-code]');
-    const image = find('[data-payment-image]');
-    const qrLink = find('[data-payment-qr-link]');
+    const copyField = find('[data-payment-copy-field]');
     let qrUrl = panel.dataset.qrUrl;
     let expiry = Date.parse(panel.dataset.expiresAt);
     let timer;
@@ -43,11 +42,8 @@ export function startPayment(panel, request, toast) {
                 location.replace(payment.redirect);
                 return;
             }
-            if (payment.qrUrl && payment.qrUrl !== qrUrl) {
-                qrUrl = payment.qrUrl;
-                image.src = qrUrl;
-                qrLink.href = qrUrl;
-            }
+            qrUrl = payment.qrUrl;
+            if (!copyField.hidden) copyField.value = qrUrl ?? '';
             expiry = Date.parse(payment.expiresAt);
             retryButton.hidden = Boolean(qrUrl);
             message.textContent = qrUrl ? 'Menunggu pembayaran…' : 'Kode QR belum tersedia. Tekan Coba Lagi.';
@@ -72,9 +68,12 @@ export function startPayment(panel, request, toast) {
     find('[data-payment-copy]').addEventListener('click', async () => {
         try {
             await navigator.clipboard.writeText(qrUrl);
-            toast('Tautan QR disalin.');
+            toast('Tautan pembayaran disalin.');
         } catch {
-            toast('Buka gambar QR lalu salin alamatnya.');
+            copyField.value = qrUrl;
+            copyField.hidden = false;
+            copyField.focus();
+            copyField.select();
         }
     });
     document.addEventListener('visibilitychange', () => {

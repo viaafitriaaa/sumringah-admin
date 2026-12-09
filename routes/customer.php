@@ -15,7 +15,7 @@ Route::prefix('pelanggan')->name('customer.')->middleware(CustomerSessionOnlyCac
     Route::get('/keranjang', [CustomerController::class, 'cartState'])->block()->name('cart.state');
     Route::post('/keranjang', [CustomerController::class, 'updateCart'])->block()->name('cart.update');
     Route::get('/pembayaran', [CustomerController::class, 'checkout'])->block()->name('checkout');
-    Route::post('/pembayaran', [CustomerController::class, 'storeOrder'])->block(30, 10)->name('checkout.store');
+    Route::post('/pembayaran', [CustomerController::class, 'storeOrder'])->middleware('throttle:customer-checkout')->block(30, 10)->name('checkout.store');
     Route::get('/pembayaran/{number}', [CustomerController::class, 'payment'])->block()->name('payment');
     Route::post('/pembayaran/{number}/status', [CustomerController::class, 'paymentStatus'])->block(30, 10)->name('payment.status');
     Route::post('/pembayaran/{number}/simulasi', [CustomerController::class, 'pay'])->block()->name('payment.simulate');

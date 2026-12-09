@@ -50,16 +50,13 @@
                 @if ($provider)
                 <label class="customer-panel flex min-h-9 cursor-pointer items-center gap-2 px-2.5 text-xs hover:bg-tint">
                     <strong>QRIS</strong>
-                    <span class="text-[10px] font-bold text-warkop">{{ $provider === \App\Models\Payment::MIDTRANS ? 'Sandbox' : 'Demo' }}</span>
                     <input type="radio" class="ml-auto size-4 accent-warkop" name="payment" value="qris" required>
                 </label>
-                <p class="mt-2 text-[11px] text-subtle">{{ $provider === \App\Models\Payment::MIDTRANS ? 'Bayar dengan simulator resmi Midtrans.' : 'Pembayaran simulasi. Tidak ada uang yang ditagihkan.' }}</p>
                 <div data-checkout-consent hidden class="mt-3">
                     <label class="flex items-start gap-2 text-xs">
                         <input type="checkbox" name="consent" disabled required class="mt-0.5 size-4 shrink-0 accent-warkop">
                         Saya setuju menyimpan data pemesan untuk pesanan ini.
                     </label>
-                    <p class="mt-1 pl-6 text-[10px] text-subtle">Gunakan data contoh untuk pengujian. Kontak bersifat opsional.</p>
                 </div>
                 @else
                     <p class="text-xs text-subtle">Pembayaran belum tersedia. Pesanan belum dapat dikirim.</p>

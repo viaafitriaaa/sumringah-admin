@@ -20,6 +20,7 @@ export function createRequest(csrf) {
         if (!response.ok || !data) {
             const validation = Object.values(data?.errors ?? {}).flat()[0];
             const message = response.status === 419 ? 'Sesi berakhir. Muat ulang halaman.'
+                : response.status === 429 ? 'Terlalu banyak permintaan. Coba lagi sebentar.'
                 : validation ?? (response.status >= 500 ? 'Layanan belum tersedia. Coba lagi.' : data?.message) ?? 'Permintaan tidak berhasil.';
             throw Object.assign(new Error(message), { status: response.status });
         }

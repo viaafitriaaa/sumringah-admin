@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Owner\MenuController;
 use App\Http\Controllers\Owner\MejaController;
@@ -9,10 +10,12 @@ use App\Http\Controllers\Pegawai\MejaController as PegawaiMejaController;
 use App\Http\Controllers\Pegawai\MenuController as PegawaiMenuController;
 use App\Http\Controllers\TableQrController;
 
+Route::redirect('/', '/pelanggan');
+
 // Login
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.process');
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:admin-login')->name('login.process');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // Redirect dashboard sesuai role
 Route::get('/dashboard', function () {
@@ -23,34 +26,15 @@ Route::get('/dashboard', function () {
     return redirect()->route('pegawai.dashboard');
 })->middleware('auth');
 
-// Dashboard Owner
-Route::get('/owner/dashboard', function () {
-    abort_unless(auth()->user()->role === 'owner', 403);
-
-    $mejas = \App\Models\Meja::all();
-    $setting = \App\Models\Setting::first();
-
-    return view('owner.dashboard', compact('mejas', 'setting'));
-})->middleware('auth')->name('owner.dashboard');
-
-// Dashboard Pegawai
-Route::get('/pegawai/dashboard', function () {
-    abort_unless(auth()->user()->role === 'pegawai', 403);
-
-    $mejas = \App\Models\Meja::orderBy('area')->orderBy('kode_meja')->get();
-    $setting = \App\Models\Setting::first();
-
-    return view('pegawai.dashboard', compact('mejas', 'setting'));
-})->middleware('auth')->name('pegawai.dashboard');
-
 // Fitur Owner
-Route::middleware(['auth'])
+Route::middleware(['auth', 'owner'])
     ->prefix('owner')
     ->name('owner.')
     ->group(function () {
+        Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
 
         // Menu & Stok
-        Route::resource('menus', MenuController::class);
+        Route::resource('menus', MenuController::class)->except('show');
 
         // Owner hanya dapat melihat dan memantau meja
         Route::get('/mejas', [MejaController::class, 'index'])
@@ -75,9 +59,10 @@ Route::middleware(['auth', 'pegawai'])
     ->prefix('pegawai')
     ->name('pegawai.')
     ->group(function () {
+        Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
 
         // Info Meja
-        Route::resource('mejas', PegawaiMejaController::class);
+        Route::resource('mejas', PegawaiMejaController::class)->except('show');
 
         // Menu & Stok
         Route::get('/menus', [PegawaiMenuController::class, 'index'])
@@ -96,17 +81,6 @@ Route::middleware(['auth', 'can:manage-table-qr'])->prefix('admin/meja')->name('
     Route::get('/{meja}/qr.svg', [TableQrController::class, 'image'])->name('image');
     Route::patch('/{meja}/qr', [TableQrController::class, 'update'])->name('update');
     Route::delete('/{meja}/qr', [TableQrController::class, 'destroy'])->name('destroy');
-});
-
-// Cek konfigurasi upload
-Route::get('/cek-php', function () {
-    return [
-        'ini_file' => php_ini_loaded_file(),
-        'upload_max' => ini_get('upload_max_filesize'),
-        'post_max' => ini_get('post_max_size'),
-        'tmp_dir' => sys_get_temp_dir(),
-        'tmp_writable' => is_writable(sys_get_temp_dir()),
-    ];
 });
 
 require __DIR__.'/customer.php';

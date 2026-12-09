@@ -124,22 +124,7 @@ th{background:#f7f7f7;color:#555;font-weight:700}
         <div class="name">Sumringah</div>
     </div>
 
-    <nav class="nav">
-        <a href="{{ route('pegawai.dashboard') }}" class="{{ request()->routeIs('pegawai.dashboard') ? 'active' : '' }}">
-            <i>⌂</i> Dashboard
-        </a>
-        <a href="#">
-            <i>▤</i> Pesanan Masuk <span class="badge">3</span>
-        </a>
-        <a href="{{ route('pegawai.menus.index') }}" class="{{ request()->routeIs('pegawai.menus.*') ? 'active' : '' }}">
-            <i>☕</i> Menu &amp; Stok
-        </a>
-        <a href="{{ route('pegawai.mejas.index') }}" class="{{ request()->routeIs('pegawai.mejas.*') ? 'active' : '' }}">
-            <i>▦</i> Info Meja
-        </a>
-        <a href="#"><i>▧</i> Riwayat Transaksi</a>
-        <a href="#"><i>♙</i> Data Pelanggan</a>
-    </nav>
+    @include('admin.navigation')
 
     <div class="tagline">Ngopi, Santai,<br>Sumringah!</div>
 

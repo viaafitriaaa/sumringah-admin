@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'driver' => env('PAYMENT_DRIVER', 'simulation'),
+    'driver' => env('PAYMENT_DRIVER', 'disabled'),
     'midtrans' => [
         'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
         'server_key' => env('MIDTRANS_SERVER_KEY'),

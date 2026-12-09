@@ -14,7 +14,7 @@ php artisan migrate --path=database/migrations/2026_11_24_180000_add_midtrans_fi
 php artisan migrate --path=database/migrations/2026_12_09_000000_add_table_qr_and_dine_in_timers.php
 ```
 
-Migration promo dengan nama yang tercatat di database tim disertakan agar file dan riwayatnya selaras. Pada database impor, migration itu sudah berstatus `Ran`. Migration awal `users` pada repo mula-mula mengubah tabel yang belum dibuat, sehingga instalasi dari database kosong masih perlu keputusan tim admin.
+Migration promo dengan nama yang tercatat di database tim disertakan agar file dan riwayatnya selaras. Pada database impor, migration itu sudah berstatus `Ran`. Instalasi dari database kosong dapat memakai rangkaian migration lengkap dan `php artisan app:create-owner` untuk menyiapkan akun awal.
 
 ## Foto dan kelengkapan data
 
@@ -43,4 +43,28 @@ Atur `PAYMENT_DRIVER=midtrans` dan `MIDTRANS_IS_PRODUCTION=false` di `.env`. Isi
 - Webhook `POST /payments/midtrans/notification` memakai Signature Secret Key untuk memverifikasi signature Core API. Laravel kemudian mengambil Get Status langsung dari Midtrans dan mencocokkan ID pesanan, ID transaksi, nominal, mata uang IDR, dan metode QRIS. Hanya endpoint ini yang dikecualikan dari CSRF. Pengiriman webhook dari Midtrans dapat diuji saat aplikasi mempunyai URL HTTPS yang bisa dijangkau.
 - Jika Midtrans belum dapat memastikan hasil charge atau pembatalan, pesanan tetap pending dan stok tetap dicadangkan. Setelah status terminal terkonfirmasi, pengembalian stok hanya terjadi sekali.
 
-Untuk pembayaran dummy, buka `/pelanggan`, pilih meja, isi keranjang, dan checkout dengan QRIS Sandbox. Di halaman pembayaran, pilih **Salin tautan QR** lalu tempelkan ke [Simulator QRIS Midtrans](https://simulator.sandbox.midtrans.com/v2/qris/index). Pilih **Scan QR** dan selesaikan langkah pembayaran di simulator. Kembali ke aplikasi dan tunggu polling atau pilih **Cek Status Pembayaran**. Gunakan tautan QR hanya di simulator resmi. [Panduan pengujian Sandbox](https://docs.midtrans.com/docs/testing-payment-on-sandbox)
+Di halaman pembayaran, pilih **Salin tautan pembayaran** dan **Buka simulator Midtrans**. Tempelkan tautan ke simulator, pilih **Scan QR**, lalu selesaikan langkah pembayaran. Setelah kembali ke aplikasi, tunggu pembaruan otomatis atau pilih **Cek Status Pembayaran**. Lakukan pengujian Sandbox hanya dengan simulator resmi. [Panduan pengujian Sandbox](https://docs.midtrans.com/docs/testing-payment-on-sandbox)
+
+## Publikasi dengan Midtrans Sandbox
+
+Siapkan domain HTTPS dan arahkan document root ke direktori `public/`. Konfigurasi host web agar permintaan HTTP dialihkan ke HTTPS dan Laravel menerima informasi HTTPS yang benar. Gunakan `APP_URL` yang persis sama dengan origin HTTPS yang dibuka pengguna. Aplikasi membatasi host yang diterima ke host dari konfigurasi ini. [Dokumentasi deployment Laravel](https://laravel.com/docs/12.x/deployment)
+
+```dotenv
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://domain-aplikasi
+LOG_LEVEL=warning
+SESSION_DRIVER=database
+SESSION_ENCRYPT=true
+SESSION_SECURE_COOKIE=true
+CACHE_STORE=database
+PAYMENT_DRIVER=midtrans
+MIDTRANS_IS_PRODUCTION=false
+CUSTOMER_SIMULATE_PAYMENT=false
+```
+
+- Tetapkan `APP_KEY` sekali saat menyiapkan instalasi baru dan simpan bersama kredensial database, Server Key Sandbox, serta Signature Secret Key di penyimpanan rahasia hosting. Untuk instalasi yang dipindahkan, pertahankan `APP_KEY` selama sesi terenkripsi lama masih diperlukan.
+- Instal dependensi sesuai lockfile dengan `composer install --no-dev --optimize-autoloader`, lalu jalankan `npm ci` dan `npm run build` dengan Node 22. Siapkan database MariaDB dengan akun khusus aplikasi. Untuk database yang sudah berisi data, backup dan periksa `php artisan migrate:status` sebelum menjalankan migration yang diperlukan. Pada database baru, jalankan `php artisan migrate --force` dan siapkan Owner lewat terminal interaktif.
+- Jalankan `php artisan storage:link` dan `php artisan optimize`. Jadwalkan `php artisan schedule:run` setiap menit. Jalankan aplikasi lewat web server dengan PHP-FPM atau layanan PHP hosting.
+- Atur Payment Notification URL di dashboard Sandbox ke `https://domain-aplikasi/payments/midtrans/notification`. Verifikasi satu checkout dan webhook di domain tersebut, lalu konfirmasi pembaruan pesanan dan stok di database.
+- Batasi situs Sandbox ke peserta yang dituju, misalnya lewat akses undangan di hosting. Jika memakai pembatas akses di depan Laravel, izinkan Midtrans mengakses endpoint webhook yang memverifikasi signature. Gunakan kredensial Sandbox khusus deployment dan database tanpa data pelanggan asli. [Ketentuan penggunaan Sandbox](https://docs.midtrans.com/docs/testing-payment-on-sandbox)

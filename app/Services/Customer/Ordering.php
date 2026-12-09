@@ -15,7 +15,9 @@ final class Ordering
 
     public function simulationEnabled(): bool
     {
-        return app()->environment(['local', 'testing']) && (bool) config('customer.simulate_payment');
+        return app()->environment(['local', 'testing'])
+            && config('payment.driver') === 'simulation'
+            && (bool) config('customer.simulate_payment');
     }
 
     public function place(Session $session, array $input, string $provider): Order

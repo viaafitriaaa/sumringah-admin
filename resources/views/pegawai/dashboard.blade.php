@@ -134,22 +134,7 @@ body{background:var(--bg);color:var(--txt)}
         <div class="name">Sumringah</div>
     </div>
 
-    <nav class="nav">
-        <a href="{{ route('pegawai.dashboard') }}" class="{{ request()->routeIs('pegawai.dashboard') ? 'active' : '' }}">
-            <i>⌂</i> Dashboard
-        </a>
-        <a href="#">
-            <i>▤</i> Pesanan Masuk <span class="badge">3</span>
-        </a>
-        <a href="{{ route('pegawai.menus.index') }}" class="{{ request()->routeIs('pegawai.menus.*') ? 'active' : '' }}">
-            <i>☕</i> Menu &amp; Stok
-        </a>
-        <a href="{{ route('pegawai.mejas.index') }}" class="{{ request()->routeIs('pegawai.mejas.*') ? 'active' : '' }}">
-            <i>▦</i> Info Meja
-        </a>
-        <a href="#"><i>▧</i> Riwayat Transaksi</a>
-        <a href="#"><i>♙</i> Data Pelanggan</a>
-    </nav>
+    @include('admin.navigation')
 
     <div class="tagline">Ngopi, Santai,<br>Sumringah!</div>
 
@@ -165,12 +150,6 @@ body{background:var(--bg);color:var(--txt)}
 <!-- MAIN -->
 <main class="main">
 
-  @php
-    $mejas = $mejas ?? collect();
-    $totalMeja = $mejas->count();
-    $mejaTerisi = $mejas->where('status', 'Terisi')->count();
-  @endphp
-
   <header class="topbar">
     <div>
       <h1>Dashboard</h1>
@@ -185,118 +164,7 @@ body{background:var(--bg);color:var(--txt)}
     </div>
   </header>
 
-  <!-- SUMMARY -->
-  <section class="summary">
-    <div class="card summary-card">
-      <div class="card-icon">▤</div>
-      <div><h4>Pesanan Masuk</h4><h2>3</h2><small>Pesanan baru</small></div>
-    </div>
-    <div class="card summary-card">
-      <div class="card-icon yellow">♨</div>
-      <div><h4>Sedang Diproses</h4><h2>5</h2><small>Pesanan</small></div>
-    </div>
-    <div class="card summary-card">
-      <div class="card-icon green">▭</div>
-      <div><h4 class="g">Meja Terisi</h4><h2>{{ $mejaTerisi }} / {{ $totalMeja }}</h2><small>Meja sedang digunakan</small></div>
-    </div>
-    <div class="card summary-card">
-      <div class="card-icon">Rp</div>
-      <div><h4>Pendapatan Hari Ini</h4><h2>Rp 1.245.000</h2><small>42 transaksi</small></div>
-    </div>
-  </section>
-
-  <!-- ORDERS AND STOCK -->
-  <section class="content-grid">
-
-    <div class="card">
-      <div class="head">
-        <h3 class="section-title">Pesanan Terbaru</h3>
-        <a class="link" href="#">Lihat Semua</a>
-      </div>
-      <div class="table-wrapper">
-        <table class="order-table">
-          <thead>
-            <tr><th>No. Pesanan</th><th>Meja</th><th>Menu</th><th>Waktu</th><th>Status</th><th>Aksi</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>#PS-1024</td><td>S1L-01</td><td>Nasi Goreng Sumringah</td><td>17:32</td>
-              <td><span class="status baru">● Baru</span></td>
-              <td><a href="#" class="btn-detail">Lihat Detail</a></td>
-            </tr>
-            <tr>
-              <td>#PS-1023</td><td>A1L-02</td><td>Kwetiau Goreng Spesial</td><td>17:28</td>
-              <td><span class="status diproses">● Diproses</span></td>
-              <td><a href="#" class="btn-detail">Lihat Detail</a></td>
-            </tr>
-            <tr>
-              <td>#PS-1022</td><td>S2L-03</td><td>Es Kopi Susu</td><td>17:21</td>
-              <td><span class="status siap">● Siap</span></td>
-              <td><a href="#" class="btn-detail">Lihat Detail</a></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3 class="section-title">Stok Menu Hari Ini</h3>
-      <ul class="stock-list">
-        <li><span>Kwetiau Goreng Spesial</span><strong>5</strong></li>
-        <li><span>Nasi Goreng Sumringah</span><strong style="color:#2e9a55">12</strong></li>
-        <li><span>French Fries</span><strong style="color:#2e9a55">8</strong></li>
-      </ul>
-      <a href="{{ route('pegawai.menus.index') }}" class="btn-stock">Kelola Stok</a>
-    </div>
-
-  </section>
-
-  <!-- STATUS MEJA AND QR -->
-  <section class="bottom-grid">
-
-    <div class="card">
-      <div class="head">
-        <h3 class="section-title">Status Meja</h3>
-        <a class="link" href="{{ route('pegawai.mejas.index') }}">Lihat Semua Meja</a>
-      </div>
-
-      <div class="table-status">
-        @forelse($mejas->take(7) as $meja)
-          @php
-            $kelas = match($meja->status) {
-              'Terisi' => 'occupied',
-              'Perlu Dibersihkan' => 'clean',
-              default => 'empty',
-            };
-          @endphp
-          <div class="table-item">
-            <div class="icon">▭</div>
-            <strong>{{ $meja->kode_meja }}</strong>
-            <span class="status {{ $kelas }}">{{ $meja->status }}</span>
-            <small>{{ $meja->kapasitas }} orang</small>
-          </div>
-        @empty
-          <p style="grid-column:1/-1;color:#999;font-size:10px">Belum ada data meja.</p>
-        @endforelse
-        <a href="{{ route('pegawai.mejas.create') }}" class="table-item add-table"><div class="icon">＋</div>Tambah Meja</a>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3 class="section-title">Pemesanan via QR</h3>
-      <div class="qr-content">
-        <div class="qr-placeholder">▦</div>
-        <div class="qr-steps">
-          <div><strong>1</strong>Scan QR di meja</div>
-          <div><strong>2</strong>Pilih menu favorit</div>
-          <div><strong>3</strong>Kirim pesanan</div>
-          <div><strong>4</strong>Pesanan diantar</div>
-        </div>
-      </div>
-      <p class="qr-note">Informasi pemesanan pelanggan melalui QR</p>
-    </div>
-
-  </section>
+  @include('admin.dashboard-content')
 </main>
 </div>
 </body>

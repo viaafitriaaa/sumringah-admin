@@ -163,15 +163,7 @@
     <aside class="sidebar">
         <h2>☕ Warkop Sumringah</h2>
 
-        <nav class="nav">
-            <a href="/owner/dashboard">▣ Dashboard</a>
-            <a href="#">▤ Pesanan Masuk</a>
-            <a href="{{ route('owner.menus.index') }}">☕ Menu & Stok</a>
-            <a href="{{ route('owner.mejas.index') }}" class="active">▦ Info Meja</a>
-            <a href="#">▧ Riwayat Transaksi</a>
-            <a href="#">♙ Data Pelanggan</a>
-            <a href="#">▤ Laporan</a>
-        </nav>
+        @include('admin.navigation')
 
         <form action="{{ route('logout') }}" method="POST" class="logout">
             @csrf

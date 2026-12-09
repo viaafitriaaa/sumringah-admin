@@ -538,18 +538,7 @@ textarea {
         <div class="name">Sumringah</div>
     </div>
 
-    <nav class="nav">
-        <a href="{{ route('owner.dashboard') }}"><i>⌂</i> Dashboard</a>
-        <a href="#"><i>▤</i> Pesanan Masuk</a>
-        <a href="{{ route('owner.menus.index') }}"><i>☕</i> Menu &amp; Stok</a>
-        <a href="{{ route('owner.mejas.index') }}"><i>▦</i> Info Meja</a>
-        <a href="#"><i>▧</i> Riwayat Transaksi</a>
-        <a href="#"><i>♙</i> Data Pelanggan</a>
-        <a href="#"><i>▥</i> Laporan</a>
-        <a href="#"><i>%</i> Promo</a>
-        <a href="#"><i>▣</i> Paket Hemat</a>
-        <a href="{{ route('owner.settings.index') }}" class="active"><i>⚙</i> Pengaturan</a>
-    </nav>
+    @include('admin.navigation')
 
     <div class="tagline">Ngopi, Santai,<br>Sumringah!</div>
 

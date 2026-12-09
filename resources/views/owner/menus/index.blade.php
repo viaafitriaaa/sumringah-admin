@@ -117,18 +117,7 @@ th{background:#f7f7f7;color:#555;font-weight:700}
     <div class="name">Sumringah</div>
   </div>
 
-  <nav class="nav">
-    <a href="{{ route('owner.dashboard') }}" class="{{ request()->routeIs('owner.dashboard') ? 'active' : '' }}"><i>⌂</i> Dashboard</a>
-    <a href="#"><i>▤</i> Pesanan Masuk <span class="badge">3</span></a>
-    <a href="{{ route('owner.menus.index') }}" class="{{ request()->routeIs('owner.menus.*') ? 'active' : '' }}"><i>☕</i> Menu &amp; Stok</a>
-    <a href="{{ route('owner.mejas.index') }}" class="{{ request()->routeIs('owner.mejas.*') ? 'active' : '' }}"><i>▦</i> Info Meja</a>
-    <a href="#"><i>▧</i> Riwayat Transaksi</a>
-    <a href="#"><i>♙</i> Data Pelanggan</a>
-    <a href="#"><i>▥</i> Laporan</a>
-    <a href="#"><i>%</i> Promo</a>
-    <a href="#"><i>▣</i> Paket Hemat</a>
-    <a href="{{ route('owner.settings.index') }}"><i>⚙</i> Pengaturan</a>
-  </nav>
+  @include('admin.navigation')
 
   <div class="tagline">Ngopi, Santai,<br>Sumringah!</div>
 
