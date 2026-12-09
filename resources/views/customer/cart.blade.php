@@ -6,7 +6,9 @@
         <div data-cart-content hidden>
             <div class="customer-container mt-4">
                 <label class="customer-panel flex min-h-9 items-center justify-between gap-2 border-warkop bg-tint px-2.5 text-xs">
-                    <span>Tipe Pemesanan</span>
+                    <span class="flex items-center gap-2">
+                        <x-customer.icon name="clipboard" class="size-4 text-warkop" /> Tipe Pemesanan
+                    </span>
                     <select data-order-type class="max-w-[60%] cursor-pointer rounded-sm bg-transparent py-1 text-right font-bold">
                         <option value="dine-in">Makan di tempat</option>
                         <option value="takeaway">Bawa pulang</option>
@@ -14,13 +16,17 @@
                 </label>
                 <div class="mt-3 flex min-h-9 items-center justify-between gap-2 border-b border-rule pb-1.5">
                     <h2 class="text-sm font-extrabold">Item yang dipesan (<span data-cart-count>0</span>)</h2>
-                    <a href="{{ route('customer.catalog') }}" class="customer-cta customer-cta--outline min-h-7 px-2 text-[10px]">+ Tambah Item</a>
+                    <a href="{{ route('customer.catalog') }}" class="customer-cta customer-cta--outline min-h-7 gap-1 px-2 text-[10px]">
+                        <x-customer.icon name="plus" class="size-3.5" /> Tambah Item
+                    </a>
                 </div>
                 <ul data-cart-lines class="divide-y divide-rule"></ul>
             </div>
 
             <div class="mt-3 border-t border-rule px-4.5 py-3 sm:px-6">
-                <label for="cart-note" class="block text-xs font-bold">Catatan pesanan</label>
+                <label for="cart-note" class="flex items-center gap-2 text-xs font-bold">
+                    <x-customer.icon name="edit" class="size-4 text-warkop" /> Catatan pesanan
+                </label>
                 <textarea id="cart-note" data-cart-note rows="2" maxlength="160" class="customer-input mt-1.5 p-2" placeholder="Tambahan catatan lainnya"></textarea>
             </div>
 
@@ -46,7 +52,9 @@
         <li class="grid gap-1 px-1 py-3 text-xs">
             <div class="flex items-start justify-between gap-2">
                 <strong data-line-name class="min-w-0 wrap-break-word"></strong>
-                <a data-line-edit class="customer-cta customer-cta--outline min-h-7 shrink-0 px-2 text-[10px]">Ubah</a>
+                <a data-line-edit class="customer-cta customer-cta--outline min-h-7 shrink-0 gap-1 px-2 text-[10px]">
+                    <x-customer.icon name="edit" class="size-3.5" /> Ubah
+                </a>
             </div>
             <p data-line-options class="text-[11px] text-subtle" hidden></p>
             <p data-line-note class="text-[11px] wrap-break-word text-subtle" hidden></p>
@@ -55,7 +63,9 @@
                 <span data-line-price class="customer-price"></span>
                 <div class="flex items-center gap-2">
                     <x-customer.quantity label="jumlah item" :max="1" :value="1" data-min="1" />
-                    <button type="button" data-line-remove class="min-h-8 rounded px-1 text-[11px] font-bold text-warkop hover:underline">Hapus</button>
+                    <button type="button" data-line-remove class="inline-flex min-h-8 items-center gap-1 rounded px-1 text-[11px] font-bold text-warkop hover:underline">
+                        <x-customer.icon name="trash" class="size-3.5" /> Hapus
+                    </button>
                 </div>
             </div>
         </li>

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Menu - Warkop Sumringah</title>
+    <x-brand.favicon />
 
     <style>
         * {
@@ -192,8 +193,9 @@
             <label>Foto Menu Saat Ini</label>
 
             <div class="current-photo">
-                @if ($menu->foto)
-                    <img src="{{ asset('storage/' . $menu->foto) }}" alt="Foto {{ $menu->nama_menu }}">
+                @php($photoUrl = app(\App\Services\Customer\Catalog::class)->media($menu->foto, 'menus'))
+                @if ($photoUrl)
+                    <img src="{{ $photoUrl }}" alt="Foto {{ $menu->nama_menu }}">
                 @else
                     <p>Belum ada foto.</p>
                 @endif

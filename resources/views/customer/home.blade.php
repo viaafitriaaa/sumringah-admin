@@ -10,16 +10,25 @@
     <main id="konten" class="pb-4">
         <div class="grid gap-2 px-1.5 pt-2 sm:px-6 sm:pt-4">
             <a href="{{ route('customer.outlet') }}" class="flex min-h-14.25 items-center justify-between gap-2 rounded-[10px] bg-tint px-4 hover:bg-table">
-                <span>
-                    <strong class="block text-xs sm:text-sm">{{ $customer['outlet']['name'] }}</strong>
-                    <span class="block text-[11px] text-subtle sm:text-xs">Hari ini: {{ array_values($customer['outlet']['hours'])[now($customer['timeZone'])->isoWeekday() - 1] }}</span>
+                <span class="flex items-center gap-2.5">
+                    <x-customer.icon name="location" class="text-warkop" />
+                    <span>
+                        <strong class="block text-xs sm:text-sm">{{ $customer['outlet']['name'] }}</strong>
+                        <span class="block text-[11px] text-subtle sm:text-xs">Hari ini: {{ array_values($customer['outlet']['hours'])[now($customer['timeZone'])->isoWeekday() - 1] }}</span>
+                    </span>
                 </span>
-                <x-customer.icon name="chevron" class="size-4 -rotate-90" />
+                <x-customer.icon name="chevron" class="size-4 -rotate-90 text-warkop" />
             </a>
-            <details id="pilih-meja" class="rounded-[10px] bg-table px-2.5 text-xs" @if (!$state['table'] || $suggestedTable || $errors->any()) open @endif>
+            <details id="pilih-meja" class="group rounded-[10px] bg-table px-2.5 text-xs" @if (!$state['table'] || $suggestedTable || $errors->any()) open @endif>
                 <summary class="flex min-h-9 items-center justify-between gap-2 font-semibold">
-                    <span>{{ $state['table'] ? 'Nomor Meja: '.$state['table'] : 'Masukkan nomor meja' }}</span>
-                    @if ($state['table']) <span class="text-[10px] underline">Ubah meja</span> @endif
+                    <span class="flex items-center gap-2">
+                        <x-customer.icon name="table" class="size-4 text-warkop" />
+                        <span>{{ $state['table'] ? 'Nomor Meja: '.$state['table'] : 'Masukkan nomor meja' }}</span>
+                    </span>
+                    <span class="flex shrink-0 items-center gap-1">
+                        @if ($state['table']) <span class="text-[10px] underline">Ubah meja</span> @endif
+                        <x-customer.icon name="chevron" class="size-4 text-warkop group-open:rotate-180" />
+                    </span>
                 </summary>
                 <form action="{{ route('customer.table') }}" method="post" class="flex items-end gap-2 pb-2.5">
                     @csrf
@@ -34,7 +43,9 @@
             </details>
             @if (session('customer_notice')) <p role="status" class="px-2 text-xs text-subtle">{{ session('customer_notice') }}</p> @endif
             @if ($state['lastOrder'])
-                <a href="{{ route('customer.order', $state['lastOrder']) }}" class="px-2 py-1 text-xs font-bold text-warkop underline underline-offset-2">Lihat pesanan terakhir</a>
+                <a href="{{ route('customer.order', $state['lastOrder']) }}" class="flex items-center gap-2 px-2 py-1 text-xs font-bold text-warkop underline underline-offset-2">
+                    <x-customer.icon name="clipboard" class="size-4" /> Lihat pesanan terakhir
+                </a>
             @endif
         </div>
 

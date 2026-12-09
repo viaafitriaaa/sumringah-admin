@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Menu & Stok - Warkop Sumringah</title>
+<x-brand.favicon />
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Pacifico&display=swap" rel="stylesheet">
 <style>
 :root{--red:#9b0f1a;--red2:#b8222d;--pink:#fde8e8;--pink2:#f8c9cc;--bg:#f6f4f4;--txt:#2b2b2b;--mut:#8a8a8a;--line:#eee}
@@ -111,13 +112,7 @@ th{background:#f7f7f7;color:#555;font-weight:700}
 <aside class="sidebar">
     <div class="brand">
         <div class="logo">
-            @if(isset($setting) && $setting->logo)
-                <img src="{{ asset('storage/' . $setting->logo) }}"
-                     alt="Logo Warkop"
-                     style="width:100%; height:100%; object-fit:contain; border-radius:50%;">
-            @else
-                ☕
-            @endif
+            <x-brand.logo :path="$setting->logo ?? null" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:50%;" />
         </div>
 
         <small>WARKOP</small>
@@ -241,10 +236,11 @@ th{background:#f7f7f7;color:#555;font-weight:700}
 
       @if($menus->isNotEmpty())
         @php($menu = $menus->first())
+        @php($photoUrl = app(\App\Services\Customer\Catalog::class)->media($menu->foto, 'menus'))
 
         <div class="detail">
-          @if($menu->foto)
-            <img src="{{ asset('storage/'.$menu->foto) }}" alt="{{ $menu->nama_menu }}">
+          @if($photoUrl)
+            <img src="{{ $photoUrl }}" alt="{{ $menu->nama_menu }}">
           @else
             <div class="no-photo">☕<br><br>Belum ada foto menu</div>
           @endif

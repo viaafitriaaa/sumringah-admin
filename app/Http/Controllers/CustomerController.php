@@ -15,6 +15,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -158,6 +159,27 @@ class CustomerController extends Controller
             'order' => $order,
             'simulation' => $this->ordering->simulationEnabled() && $order->payment?->provider === Payment::SIMULATION,
             'sandbox' => $order->payment?->provider === Payment::MIDTRANS && $this->midtrans->ready(),
+            'framedQr' => $this->midtrans->isFramedQrUrl($order->payment?->qr_url),
+        ]);
+    }
+
+    public function downloadPaymentQr(Request $request, string $number): Response
+    {
+        $order = $this->ordering->owned($request->session(), $number)->load('payment');
+        $payment = $order->payment;
+        abort_unless($order->status === Order::AWAITING && $payment?->provider === Payment::MIDTRANS
+            && $payment->status === 'pending' && $payment->qr_url && !$payment->expires_at?->isPast(), 404);
+
+        try {
+            $image = $this->midtrans->downloadQr($payment->qr_url);
+        } catch (MidtransUnavailable $failure) {
+            $this->logPaymentFailure($order, $failure);
+            abort(503, 'QRIS belum dapat diunduh. Coba lagi.');
+        }
+
+        return response($image, 200, [
+            'Content-Type' => 'image/png',
+            'Content-Disposition' => 'attachment; filename="QRIS-'.$order->number.'.png"',
         ]);
     }
 
@@ -174,6 +196,7 @@ class CustomerController extends Controller
 
         return response()->json([
             'qrUrl' => $payment->qr_url,
+            'framedQr' => $this->midtrans->isFramedQrUrl($payment->qr_url),
             'expiresAt' => $payment->expires_at?->toIso8601String(),
             'redirect' => match ($payment->status) {
                 'paid' => route('customer.success', $number),

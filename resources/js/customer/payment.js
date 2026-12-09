@@ -1,4 +1,4 @@
-export function startPayment(panel, request, toast) {
+export function startPayment(panel, request) {
     if (!panel) return;
 
     const find = (selector) => panel.querySelector(selector);
@@ -7,7 +7,9 @@ export function startPayment(panel, request, toast) {
     const message = find('[data-payment-message]');
     const countdown = find('[data-payment-countdown]');
     const code = find('[data-payment-code]');
-    const copyField = find('[data-payment-copy-field]');
+    const image = find('[data-payment-image]');
+    const card = find('[data-payment-qr-card]');
+    const branding = card.querySelectorAll('[data-payment-qr-brand]');
     let qrUrl = panel.dataset.qrUrl;
     let expiry = Date.parse(panel.dataset.expiresAt);
     let timer;
@@ -42,8 +44,13 @@ export function startPayment(panel, request, toast) {
                 location.replace(payment.redirect);
                 return;
             }
+            if (payment.qrUrl !== qrUrl) {
+                if (payment.qrUrl) image.src = payment.qrUrl;
+                else image.removeAttribute('src');
+            }
             qrUrl = payment.qrUrl;
-            if (!copyField.hidden) copyField.value = qrUrl ?? '';
+            card.dataset.framed = String(payment.framedQr);
+            for (const element of branding) element.hidden = payment.framedQr;
             expiry = Date.parse(payment.expiresAt);
             retryButton.hidden = Boolean(qrUrl);
             message.textContent = qrUrl ? 'Menunggu pembayaran…' : 'Kode QR belum tersedia. Tekan Coba Lagi.';
@@ -65,17 +72,6 @@ export function startPayment(panel, request, toast) {
 
     checkButton.addEventListener('click', () => void check(false, true));
     retryButton.addEventListener('click', () => void check(true, true));
-    find('[data-payment-copy]').addEventListener('click', async () => {
-        try {
-            await navigator.clipboard.writeText(qrUrl);
-            toast('Tautan pembayaran disalin.');
-        } catch {
-            copyField.value = qrUrl;
-            copyField.hidden = false;
-            copyField.focus();
-            copyField.select();
-        }
-    });
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) clearTimeout(timer);
         else void check();

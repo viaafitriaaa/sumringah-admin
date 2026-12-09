@@ -312,7 +312,7 @@ switch (root.dataset.customerPage) {
     case 'item': render = startItem(); break;
     case 'cart': render = startCart(); break;
     case 'checkout': render = startCheckout(); break;
-    case 'payment': startPayment($('[data-midtrans-payment]'), request, toast); break;
+    case 'payment': startPayment($('[data-midtrans-payment]'), request); break;
     case 'outlet': startOutlet(); break;
 }
 render();

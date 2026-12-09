@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pengaturan - Warkop Sumringah</title>
+<x-brand.favicon />
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Pacifico&display=swap" rel="stylesheet">
 
 <style>
@@ -528,11 +529,7 @@ textarea {
 <aside class="sidebar">
     <div class="brand">
         <div class="logo">
-            @if($setting->logo)
-                <img src="{{ asset('storage/'.$setting->logo) }}" alt="Logo">
-            @else
-                ☕
-            @endif
+            <x-brand.logo :path="$setting->logo" alt="" />
         </div>
         <small>WARKOP</small>
         <div class="name">Sumringah</div>
@@ -619,11 +616,7 @@ textarea {
                 <div class="profil-top">
                     <div class="logo-box">
                         <div class="logo-preview" id="logoPreview">
-                            @if($setting->logo)
-                                <img src="{{ asset('storage/'.$setting->logo) }}" alt="Logo">
-                            @else
-                                ☕
-                            @endif
+                            <x-brand.logo :path="$setting->logo" alt="Logo usaha saat ini" />
                         </div>
 
                         <label for="logo" class="btn outline"

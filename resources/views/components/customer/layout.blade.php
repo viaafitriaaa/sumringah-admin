@@ -9,7 +9,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex">
     <title>{{ $title }} | Warkop Sumringah</title>
-    <link rel="icon" href="{{ asset('customer/favicon.png') }}" type="image/png" sizes="96x96">
+    <x-brand.favicon />
     @vite(['resources/css/customer.css', 'resources/js/customer/app.js'])
 </head>
 <body class="bg-paper text-ink antialiased sm:bg-[#e9e1e1]">

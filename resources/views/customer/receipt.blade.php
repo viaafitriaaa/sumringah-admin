@@ -13,12 +13,19 @@
                 <x-customer.order-info :order="$order" :timezone="$customer['timeZone']" summary class="mt-4.5" />
                 <x-customer.dine-in-notice :order="$order" :timezone="$customer['timeZone']" />
                 <a href="{{ route('customer.order', $order->number) }}" class="customer-cta mt-3.5 min-h-10.5">Lihat Detail Pesanan</a>
-                <a href="{{ route('customer.home') }}" class="customer-cta customer-cta--outline mt-3 min-h-10.5">Kembali ke Beranda</a>
+                <a href="{{ route('customer.home') }}" class="customer-cta customer-cta--outline mt-3 min-h-10.5">
+                    <x-customer.icon name="home" class="size-5" /> Kembali ke Beranda
+                </a>
             </div>
         @else
             <div class="flex flex-1 flex-col px-5.5 pt-3.5 pb-5 sm:px-6" data-order-content>
                 <div @class(['flex items-center gap-2 rounded-[5px] px-3 py-2.5 shadow-warkop', 'bg-[#c3e7c7]' => $order->status === 'confirmed', 'bg-tint' => $order->status !== 'confirmed'])>
-                    @if ($order->status === 'confirmed') <x-customer.icon name="success-mark" class="size-6" /> @endif
+                    @php($statusIcon = match ($order->status) {
+                        'confirmed' => 'check-circle',
+                        'awaiting_payment' => 'clock',
+                        default => 'error-circle',
+                    })
+                    <x-customer.icon :name="$statusIcon" :class="$order->status === 'confirmed' ? 'text-green-800' : 'text-warkop'" />
                     <div>
                         <strong class="block text-sm">{{ match ($order->status) {
                             'confirmed' => 'Pembayaran Berhasil!',
@@ -67,9 +74,13 @@
                 </section>
                 <div class="mt-auto grid gap-2 pt-8">
                     @if ($order->status === 'awaiting_payment')
-                        <a href="{{ route('customer.payment', $order->number) }}" class="customer-cta">Lanjutkan Pembayaran</a>
+                        <a href="{{ route('customer.payment', $order->number) }}" class="customer-cta">
+                            <x-customer.icon name="payment" class="size-4" /> Lanjutkan Pembayaran
+                        </a>
                     @endif
-                    <a href="{{ route('customer.home') }}" class="customer-cta customer-cta--outline min-h-10.5 w-full">Kembali ke Beranda</a>
+                    <a href="{{ route('customer.home') }}" class="customer-cta customer-cta--outline min-h-10.5 w-full">
+                        <x-customer.icon name="home" class="size-5" /> Kembali ke Beranda
+                    </a>
                 </div>
             </div>
         @endif

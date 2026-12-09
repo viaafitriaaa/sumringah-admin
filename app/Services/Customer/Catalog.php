@@ -69,10 +69,15 @@ final class Catalog
                 'address' => $settings?->alamat,
                 'email' => filter_var($settings?->email, FILTER_VALIDATE_EMAIL) ?: null,
                 'whatsapp' => $this->whatsapp($settings?->whatsapp),
-                'logo' => $this->media($settings?->logo, 'logos') ?? asset('customer/logo.png'),
+                'logo' => $this->outletLogo($settings?->logo),
                 'hours' => $this->outletHours($settings?->jam_operasional),
             ],
         ];
+    }
+
+    public function outletLogo(?string $path): string
+    {
+        return $this->media($path, 'logos') ?? asset('customer/logo.png');
     }
 
     public function menuPhoto(?string $path, string $fallback = 'logo.png'): array

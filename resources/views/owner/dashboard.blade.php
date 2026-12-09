@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard Owner - Warkop Sumringah</title>
+<x-brand.favicon />
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Pacifico&display=swap" rel="stylesheet">
 <style>
 :root{--red:#9b0f1a;--red2:#b8222d;--pink:#fde8e8;--pink2:#f8c9cc;--bg:#f6f4f4;--txt:#2b2b2b;--mut:#8a8a8a;--line:#eee}
@@ -137,13 +138,7 @@ svg.chart{width:100%;height:auto;display:block}
 <aside class="sidebar">
   <div class="brand">
     <div class="logo">
-      @if(isset($setting) && $setting->logo)
-        <img src="{{ asset('storage/' . $setting->logo) }}"
-             alt="Logo Warkop"
-             style="width:100%;height:100%;object-fit:contain;border-radius:50%;">
-      @else
-        ☕
-      @endif
+      <x-brand.logo :path="$setting->logo ?? null" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:50%;" />
     </div>
 
     <small style="margin-top:6px">WARKOP</small>

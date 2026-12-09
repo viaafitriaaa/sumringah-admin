@@ -11,12 +11,16 @@
             @csrf
             <div class="px-5.5 pt-3.5 pb-4 sm:px-6">
                 <div class="customer-panel flex min-h-7.5 items-center justify-between gap-2 border-warkop bg-tint px-2.5 text-[11px]">
-                    <span>Tipe Pemesanan</span><strong data-checkout-type></strong>
+                    <span class="flex items-center gap-2">
+                        <x-customer.icon name="clipboard" class="size-4 text-warkop" /> Tipe Pemesanan
+                    </span>
+                    <strong data-checkout-type></strong>
                 </div>
                 <h2 class="mt-3 mb-2 text-sm font-extrabold">Informasi Pemesan</h2>
                 <p data-dine-in-notice @if (!$state['dineInLimit']) hidden @endif
-                    class="mb-3 rounded border border-warkop bg-tint px-3 py-2 text-xs">
-                    Pesanan makan di tempat di bawah Rp30.000 memiliki batas waktu 1 jam sejak pembayaran berhasil.
+                    class="mb-3 flex items-start gap-2 rounded border border-warkop bg-tint px-3 py-2 text-xs">
+                    <x-customer.icon name="clock" class="size-4 text-warkop" />
+                    <span>Pesanan makan di tempat di bawah Rp30.000 memiliki batas waktu 1 jam sejak pembayaran berhasil.</span>
                 </p>
                 <div class="grid gap-2">
                     @foreach ([
@@ -27,7 +31,7 @@
                         <label class="block text-[11px]">
                             {{ $label }}
                             <span class="relative mt-1 block">
-                                <x-customer.icon :name="$icon" :extension="$icon === 'person' ? 'png' : 'svg'" class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 opacity-65" />
+                                <x-customer.icon :name="$icon" class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-subtle" />
                                 <input name="{{ $key }}" type="{{ $type }}" autocomplete="{{ $autocomplete }}" maxlength="{{ $limit }}" placeholder="{{ $placeholder }}"
                                     @required($key === 'name') class="customer-input min-h-8 pl-8">
                             </span>
@@ -37,7 +41,7 @@
                     <label class="block text-[11px]">
                         Nomor Meja*
                         <span class="relative mt-1 block">
-                            <x-customer.icon name="table" class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 opacity-65" />
+                            <x-customer.icon name="table" class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-subtle" />
                             <input value="{{ $state['table'] }}" readonly class="customer-input min-h-8 pl-8 text-subtle">
                         </span>
                     </label>
@@ -49,6 +53,7 @@
                 <h2 class="mb-2.5 text-sm font-extrabold" aria-hidden="true">Metode Pembayaran</h2>
                 @if ($provider)
                 <label class="customer-panel flex min-h-9 cursor-pointer items-center gap-2 px-2.5 text-xs hover:bg-tint">
+                    <x-customer.icon name="order-number" class="size-4 text-warkop" />
                     <strong>QRIS</strong>
                     <input type="radio" class="ml-auto size-4 accent-warkop" name="payment" value="qris" required>
                 </label>

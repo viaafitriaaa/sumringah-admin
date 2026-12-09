@@ -43,7 +43,7 @@ Atur `PAYMENT_DRIVER=midtrans` dan `MIDTRANS_IS_PRODUCTION=false` di `.env`. Isi
 - Webhook `POST /payments/midtrans/notification` memakai Signature Secret Key untuk memverifikasi signature Core API. Laravel kemudian mengambil Get Status langsung dari Midtrans dan mencocokkan ID pesanan, ID transaksi, nominal, mata uang IDR, dan metode QRIS. Hanya endpoint ini yang dikecualikan dari CSRF. Pengiriman webhook dari Midtrans dapat diuji saat aplikasi mempunyai URL HTTPS yang bisa dijangkau.
 - Jika Midtrans belum dapat memastikan hasil charge atau pembatalan, pesanan tetap pending dan stok tetap dicadangkan. Setelah status terminal terkonfirmasi, pengembalian stok hanya terjadi sekali.
 
-Di halaman pembayaran, pilih **Salin tautan pembayaran** dan **Buka simulator Midtrans**. Tempelkan tautan ke simulator, pilih **Scan QR**, lalu selesaikan langkah pembayaran. Setelah kembali ke aplikasi, tunggu pembaruan otomatis atau pilih **Cek Status Pembayaran**. Lakukan pengujian Sandbox hanya dengan simulator resmi. [Panduan pengujian Sandbox](https://docs.midtrans.com/docs/testing-payment-on-sandbox)
+Halaman pembayaran menggunakan gambar QRIS berbingkai resmi dari `generate-qr-code-v2` jika tersedia dan menyediakan tombol **Unduh QRIS**. Untuk pengujian Sandbox, salin alamat gambar melalui menu browser, lalu tempel di [simulator QRIS Midtrans](https://simulator.sandbox.midtrans.com/v2/qris/index). Pilih **Scan QR** dan selesaikan pembayaran di simulator. Setelah kembali ke aplikasi, tunggu pembaruan otomatis atau pilih **Cek Status Pembayaran**. [Panduan pengujian Sandbox](https://docs.midtrans.com/docs/testing-payment-on-sandbox)
 
 ## Publikasi dengan Midtrans Sandbox
 

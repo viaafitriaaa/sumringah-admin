@@ -1,3 +1,10 @@
-@props(['name', 'extension' => 'svg'])
+@props(['name'])
 
-<img src="{{ asset('customer/'.$name.'.'.$extension) }}" alt="" aria-hidden="true" {{ $attributes->class(['size-5 shrink-0 object-contain']) }}>
+@if ($name === 'success-mark')
+    <img src="{{ asset('customer/success-mark.svg') }}" alt="" aria-hidden="true" {{ $attributes->class(['customer-icon object-contain']) }}>
+@else
+    <svg aria-hidden="true" focusable="false" data-icon="{{ $name }}" fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round" {{ $attributes->class(['customer-icon']) }}>
+        <use href="{{ asset('customer/icons.svg') }}#{{ $name }}" />
+    </svg>
+@endif

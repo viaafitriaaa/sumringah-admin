@@ -13,13 +13,31 @@
                     <p role="alert" class="text-xs font-bold text-warkop">{{ session('payment_error') }}</p>
                 @endif
                 <div data-payment-code @if (!$order->payment->qr_url || $order->payment->expires_at?->isPast()) hidden @endif
-                    class="grid justify-items-center gap-2 rounded-md bg-paper p-3">
-                    <p class="text-xs">Salin tautan pembayaran dan masukkan ke simulator Midtrans.</p>
-                    <div class="flex flex-wrap items-center justify-center gap-2">
-                        <button data-payment-copy type="button" class="rounded px-3 py-2 text-xs font-bold text-warkop hover:bg-tint">Salin tautan pembayaran</button>
-                        <a href="https://simulator.sandbox.midtrans.com/v2/qris/index" target="_blank" rel="noreferrer" class="px-3 py-2 text-xs font-bold text-warkop underline">Buka simulator Midtrans</a>
-                    </div>
-                    <input data-payment-copy-field type="text" readonly hidden class="customer-input text-xs" aria-label="Tautan pembayaran">
+                    class="grid justify-items-center gap-3 rounded-md bg-paper px-3 py-4">
+                    <figure data-payment-qr-card data-framed="{{ $framedQr ? 'true' : 'false' }}"
+                        class="relative isolate grid w-full max-w-68 justify-items-center gap-3 overflow-hidden rounded-xl border-2 border-ink bg-white px-4 pt-4 pb-3 data-[framed=true]:border-transparent data-[framed=true]:p-0">
+                        <div data-payment-qr-brand @if ($framedQr) hidden @endif class="grid w-full gap-3 text-ink">
+                            <div class="flex items-center justify-between gap-3 border-b border-rule pb-2">
+                                <span class="font-heading text-2xl leading-none font-black tracking-tight">QRIS</span>
+                                <img src="{{ $customer['outlet']['logo'] }}" alt="" width="30" height="30"
+                                    class="size-7.5 rounded-full object-contain">
+                            </div>
+                            <p class="text-center text-sm font-extrabold tracking-wide uppercase wrap-break-word">{{ $customer['outlet']['name'] }}</p>
+                        </div>
+                        <span data-payment-qr-brand @if ($framedQr) hidden @endif aria-hidden="true"
+                            class="pointer-events-none absolute top-16 left-0 h-8 w-2 bg-warkop [clip-path:polygon(0_0,100%_24%,100%_76%,0_100%)]"></span>
+                        <span data-payment-qr-brand @if ($framedQr) hidden @endif aria-hidden="true"
+                            class="pointer-events-none absolute right-0 bottom-0 h-6 w-9 bg-warkop [clip-path:polygon(100%_0,100%_100%,0_100%)]"></span>
+                        <img data-payment-image @if ($order->payment->qr_url) src="{{ $order->payment->qr_url }}" @endif
+                            width="228" alt="Kode QRIS pesanan" referrerpolicy="no-referrer"
+                            class="h-auto w-full bg-white object-contain">
+                        <figcaption data-payment-qr-brand @if ($framedQr) hidden @endif
+                            class="w-full px-1 text-left text-[10px] text-subtle">Diproses oleh Midtrans</figcaption>
+                    </figure>
+                    <a href="{{ route('customer.payment.qr.download', $order->number) }}" download
+                        class="customer-cta customer-cta--outline px-4">
+                        <x-customer.icon name="download" class="size-4" /> Unduh QRIS
+                    </a>
                 </div>
                 <p data-payment-countdown hidden class="text-center text-xs font-bold tabular-nums text-warkop" aria-live="off"></p>
                 <p data-payment-message role="status" class="text-xs text-subtle">{{ $order->payment->qr_url ? 'Menunggu pembayaran…' : 'Kode QR belum tersedia. Tekan Coba Lagi.' }}</p>
