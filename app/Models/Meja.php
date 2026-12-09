@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Meja extends Model
 {
@@ -15,5 +16,15 @@ class Meja extends Model
         'jenis_area',
         'kapasitas',
         'status',
+        'qr_token',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function ($meja) {
+            if (empty($meja->qr_token)) {
+                $meja->qr_token = Str::random(32);
+            }
+        });
+    }
 }

@@ -1,4 +1,5 @@
-@props(['title', 'page', 'demo'])
+
+@props(['title', 'page', 'demo', 'token'])
 
 <!doctype html>
 <html lang="id">
@@ -17,6 +18,7 @@
         {{ $slot }}
         <p class="customer-toast" role="status" aria-live="polite" data-toast></p>
     </div>
+
     <script type="application/json" id="customer-data">{!! \Illuminate\Support\Js::encode([
         'catalog' => $demo['items'],
         'options' => $demo['options'],
@@ -25,11 +27,11 @@
         'timeZone' => $demo['timeZone'],
         'assets' => asset('customer'),
         'urls' => [
-            'catalog' => route('customer.catalog'),
-            'item' => route('customer.item', ['item' => '__item__']),
-            'cart' => route('customer.cart'),
-            'checkout' => route('customer.checkout'),
-            'success' => route('customer.success'),
+            'catalog' => route('customer.catalog', ['token' => $token]),
+            'item' => route('customer.item', ['token' => $token, 'item' => '__item__']),
+            'cart' => route('customer.cart', ['token' => $token]),
+            'checkout' => route('customer.checkout', ['token' => $token]),
+            'success' => route('customer.success', ['token' => $token]),
         ],
     ]) !!}</script>
 </body>

@@ -1,4 +1,4 @@
-<x-customer.layout title="Info Outlet" page="outlet" :demo="$demo">
+<x-customer.layout title="Info Outlet" page="outlet" :demo="$demo" :token="$token">
     <x-customer.header title="Info Outlet" :back="route('customer.home')" class="min-h-18.5" />
     <main id="konten">
         <section class="border-b border-rule px-5.5 pt-5 pb-4 sm:px-6" aria-labelledby="outlet-name">

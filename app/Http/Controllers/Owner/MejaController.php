@@ -6,30 +6,34 @@ use App\Http\Controllers\Controller;
 use App\Models\Meja;
 use App\Models\Setting;
 use Illuminate\Http\Request;
-
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 class MejaController extends Controller
 {
     // Menampilkan halaman info meja
-    public function index()
-    {
-        $mejas = Meja::orderBy('kode_meja')->get();
+   
+public function index()
+{
+    $mejas = Meja::orderBy('kode_meja')->get();
 
-        $totalMeja = $mejas->count();
-        $mejaKosong = $mejas->where('status', 'Kosong')->count();
-        $mejaTerisi = $mejas->where('status', 'Terisi')->count();
-        $perluDibersihkan = $mejas->where('status', 'Perlu Dibersihkan')->count();
+   
 
-        $setting = Setting::first();
+    $totalMeja = $mejas->count();
+    $mejaKosong = $mejas->where('status', 'Kosong')->count();
+    $mejaTerisi = $mejas->where('status', 'Terisi')->count();
+    $perluDibersihkan = $mejas->where('status', 'Perlu Dibersihkan')->count();
 
-        return view('owner.mejas.index', compact(
-            'mejas',
-            'totalMeja',
-            'mejaKosong',
-            'mejaTerisi',
-            'perluDibersihkan',
-            'setting'
-        ));
-    }
+    $setting = Setting::first();
+
+    return view('owner.mejas.index', compact(
+        'mejas',
+        'totalMeja',
+        'mejaKosong',
+        'mejaTerisi',
+        'perluDibersihkan',
+        'setting'
+    ));
+}
+
 
     // Menampilkan form tambah meja
     public function create()
@@ -82,7 +86,20 @@ class MejaController extends Controller
         return redirect()->route('owner.mejas.index')
             ->with('success', 'Meja berhasil diperbarui.');
     }
+public function qr(Meja $meja)
+{
+    $url = route('customer.home', [
+        'token' => $meja->qr_token
+    ]);
 
+    $qr = QrCode::format('svg')
+        ->size(400)
+        ->margin(2)
+        ->generate($url);
+
+    return response($qr)
+        ->header('Content-Type', 'image/svg+xml');
+}
     // Menghapus meja
     public function destroy(Meja $meja)
     {

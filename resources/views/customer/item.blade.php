@@ -1,4 +1,4 @@
-<x-customer.layout :title="$item['nama_menu']" page="item" :demo="$demo">
+<x-customer.layout :title="$item['nama_menu']" page="item" :demo="$demo" :token="$token">
     <main id="konten" data-item="{{ $item['id'] }}">
         <div class="relative h-[217px] overflow-hidden sm:h-73">
             <x-customer.photo :item="$item" :lazy="false" />

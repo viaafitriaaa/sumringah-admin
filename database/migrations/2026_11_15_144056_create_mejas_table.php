@@ -1,32 +1,34 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('mejas', function (Blueprint $table) {
-            $table->id();
-            $table->string('kode_meja')->unique();
-            $table->string('area');
-            $table->integer('lantai');
-            $table->enum('jenis_area', ['Indoor', 'Outdoor']);
-            $table->integer('kapasitas');
-            $table->enum('status', [
-                'Kosong',
-                'Terisi',
-                'Perlu Dibersihkan'
-            ])->default('Kosong');
-            $table->timestamps();
+        Schema::table('mejas', function (Blueprint $table) {
+            $table->string('qr_token', 64)->nullable()->unique()->after('kode_meja');
+        });
+
+        // Membuat token untuk meja yang sudah tersimpan
+        DB::table('mejas')->orderBy('id')->get()->each(function ($meja) {
+            DB::table('mejas')
+                ->where('id', $meja->id)
+                ->update([
+                    'qr_token' => Str::random(32),
+                ]);
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('mejas');
+        Schema::table('mejas', function (Blueprint $table) {
+            $table->dropUnique(['qr_token']);
+            $table->dropColumn('qr_token');
+        });
     }
 };

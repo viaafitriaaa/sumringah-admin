@@ -88,6 +88,43 @@ body{background:var(--bg);color:var(--txt)}
  .nav a{font-size:8px;padding:10px 6px}
  .topbar{flex-direction:column}
 }
+
+/* QR CODE */
+.qr-button {
+    display: inline-block;
+    margin-top: 7px;
+    padding: 6px 10px;
+    background: var(--red);
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 9px;
+    cursor: pointer;
+}
+
+.qr-button:hover {
+    background: var(--red2);
+}
+
+.qr-image {
+    width: 85px;
+    height: 85px;
+    margin: 8px auto;
+    display: block;
+    background: white;
+    padding: 4px;
+    border-radius: 5px;
+}
+
+@media print {
+    .sidebar,
+    .topbar,
+    .summary,
+    .detail-panel,
+    .qr-button {
+        display: none !important;
+    }
+}
 </style>
 </head>
 
@@ -244,11 +281,37 @@ body{background:var(--bg);color:var(--txt)}
                 };
               @endphp
 
-              <div class="meja-card {{ $kelasStatus }}">
-                <strong>{{ $meja->kode_meja }}</strong>
-                <span>{{ $meja->kapasitas }} Orang</span>
-                <small class="status">{{ $meja->status }}</small>
-              </div>
+              
+<div class="meja-card {{ $kelasStatus }}">
+    <strong>{{ $meja->kode_meja }}</strong>
+
+    <span>{{ $meja->kapasitas }} Orang</span>
+
+    <small class="status">{{ $meja->status }}</small>
+
+    <img
+        src="{{ route('owner.mejas.qr', $meja->id) }}"
+        class="qr-image"
+        alt="QR Code {{ $meja->kode_meja }}"
+    >
+
+    <a
+        href="{{ route('owner.mejas.qr', $meja->id) }}"
+        target="_blank"
+        class="qr-button"
+    >
+        Lihat / Unduh QR
+    </a>
+
+    <button
+        type="button"
+        class="qr-button"
+        onclick="printQR('{{ route('owner.mejas.qr', $meja->id) }}', '{{ $meja->kode_meja }}')"
+    >
+        Cetak QR
+    </button>
+</div>
+
             @empty
               <p class="empty-text">Belum ada meja di area ini.</p>
             @endforelse
@@ -283,5 +346,37 @@ body{background:var(--bg);color:var(--txt)}
   </section>
 </main>
 </div>
+<script>
+function printQR(url, kodeMeja) {
+    const printWindow = window.open('', '_blank');
+
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>QR ${kodeMeja}</title>
+            <style>
+                body {
+                    text-align: center;
+                    font-family: Arial;
+                    padding: 30px;
+                }
+                img {
+                    width: 250px;
+                    height: 250px;
+                }
+            </style>
+        </head>
+        <body>
+            <h2>Warkop Sumringah</h2>
+            <h3>${kodeMeja}</h3>
+            <p>Scan QR Code untuk memesan</p>
+            <img src="${url}" onload="window.print()">
+        </body>u
+        </html>
+    `);
+
+    printWindow.document.close();
+}
+</script>
 </body>
 </html>

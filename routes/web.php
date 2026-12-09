@@ -55,7 +55,8 @@ Route::middleware(['auth'])
         // Info Meja (Owner hanya melihat dan memantau)
         Route::get('/mejas', [MejaController::class, 'index'])
             ->name('mejas.index');
-
+Route::get('/mejas/{meja}/qr', [MejaController::class, 'qr'])
+    ->name('mejas.qr');
         // Pengaturan Owner
         Route::get('/settings', [SettingController::class, 'index'])
             ->name('settings.index');

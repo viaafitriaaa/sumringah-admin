@@ -1,7 +1,14 @@
-<x-customer.layout title="Pesanan" page="cart" :demo="$demo">
-    <x-customer.header title="Pesanan" :back="route('customer.catalog')" />
+
+<x-customer.layout title="Pesanan" page="cart" :demo="$demo" :token="$token">
+    <x-customer.header title="Pesanan" :back="route('customer.catalog', ['token' => $token])" />
+
     <main id="konten" class="pb-5">
-        <x-customer.empty title="Keranjang masih kosong" description="Tambahkan menu yang ingin kamu pesan." :href="route('customer.catalog')" data-cart-empty />
+        <x-customer.empty
+            title="Keranjang masih kosong"
+            description="Tambahkan menu yang ingin kamu pesan."
+            :href="route('customer.catalog', ['token' => $token])"
+            data-cart-empty
+        />
 
         <div data-cart-content hidden>
             <div class="customer-container mt-4">
@@ -12,10 +19,12 @@
                         <option value="takeaway">Bawa pulang</option>
                     </select>
                 </label>
+
                 <div class="mt-3 flex min-h-9 items-center justify-between gap-2 border-b border-rule pb-1.5">
                     <h2 class="text-sm font-extrabold">Item yang dipesan (<span data-cart-count>0</span>)</h2>
-                    <a href="{{ route('customer.catalog') }}" class="customer-cta customer-cta--outline min-h-7 px-2 text-[10px]">+ Tambah Item</a>
+                    <a href="{{ route('customer.catalog', ['token' => $token]) }}" class="customer-cta customer-cta--outline min-h-7 px-2 text-[10px]">+ Tambah Item</a>
                 </div>
+
                 <ul data-cart-lines class="divide-y divide-rule"></ul>
             </div>
 
@@ -36,7 +45,7 @@
     </main>
 
     <x-customer.total-bar data-cart-footer hidden>
-        <a href="{{ route('customer.checkout') }}" class="customer-cta min-w-39 sm:min-w-52">Lanjut Pembayaran</a>
+        <a href="{{ route('customer.checkout', ['token' => $token]) }}" class="customer-cta min-w-39 sm:min-w-52">Lanjut Pembayaran</a>
     </x-customer.total-bar>
 
     <template data-cart-line-template>
